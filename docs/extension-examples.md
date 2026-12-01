@@ -150,6 +150,14 @@ validated storable payload, supplied request metadata, and a submission
 timestamp. The Action recalculates `spamScore` and `spamReasons` before storing
 the metadata, so those values on the returned submission reflect its scoring.
 
+The Action also announces the submission through Core's `FormSubmissionReceived`
+event, and listeners judge it against the current request. Campaign Studio, for
+example, runs its site and analytics consent checks before it records a
+form-submission conversion, so a stored submission does not always produce a
+conversion. Those checks read the current request, so a call that carries none
+of the visitor's cookies, such as one from a queued job or a console command,
+can be refused where it would be allowed on the visitor's own request.
+
 ## Evaluate form field visibility
 
 The `evaluateFormFieldVisibility` manifest key maps to

@@ -37,8 +37,14 @@ final class FormRequestContext
 
         // Public routing information, covered by Livewire's checksum. Children
         // mounted during an update inherit the verified parent's issuing origin.
+        // Livewire's persistent middleware already signs the request's own
+        // origin; never overwrite it with an empty one, which Livewire refuses
+        // with 404 on the visitor's next update.
         $requestContext = self::current();
-        $context->addMemo('origin', $requestContext->origin ?? '');
+        $origin = $requestContext->origin ?? '';
+        if ($origin !== '') {
+            $context->addMemo('origin', $origin);
+        }
         // Livewire's memo.path excludes the application's public base path,
         // including a trusted proxy prefix. Preserve it inside the checksum too.
         $context->addMemo('basePath', $requestContext->basePath ?? '');

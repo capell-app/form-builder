@@ -4,6 +4,7 @@ All notable changes to `capell-app/form-builder` will be documented in this file
 
 ## Unreleased
 
+- A form request whose issuing site cannot be loaded, such as a site with no translation for the domain's language, is now reported and refused as having no site. It was refused silently, so the fault never reached the error log.
 - `DeleteSubmissionUploadsAction` now decides each submission on its locked row and never deletes the files of one under legal hold; its `deleteFilesOf()` refuses a held submission.
 - A submission whose payload can no longer be decrypted (for example after an app key change) is no longer deleted as if it had no files. It is kept, marked as awaiting erasure and reported, and no erasure is recorded for it.
 - Releasing a legal hold now commits before the submission is erased, and a disk that throws while deleting a file counts as a failed deletion. A release can no longer put the hold back on a submission whose files were partly deleted: it stays released and marked, and the prune sweep finishes it.

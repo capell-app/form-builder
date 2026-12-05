@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Capell\FormBuilder\Actions;
 
+use Capell\Core\Exceptions\SiteDomainNotFoundException;
+use Capell\Core\Exceptions\UrlSiteDomainNotFoundException;
 use Capell\Core\Models\Site;
 use Capell\FormBuilder\Support\FormRequestContext;
 use Capell\Frontend\Support\Loader\SiteLoader;
@@ -54,7 +56,14 @@ final class ResolveFormRequestSiteAction
             $request->attributes->set($key, $site);
 
             return $site;
-        } catch (Throwable) {
+        } catch (SiteDomainNotFoundException|UrlSiteDomainNotFoundException) {
+            return null;
+        } catch (Throwable $throwable) {
+            // A site that cannot be loaded, such as one with no translation for the domain's
+            // language, is a configuration fault to fix. The form is refused as having no
+            // site rather than failing the request.
+            report($throwable);
+
             return null;
         }
     }

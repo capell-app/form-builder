@@ -75,11 +75,13 @@ describe('form-builder capell.json manifest', function (): void {
 
         expect($manifest['contributes'])->toContain([
             'type' => 'admin-resource',
+            'label' => 'Forms',
             'class' => FormResourceContribution::class,
             'resourceClass' => FormResource::class,
         ])
             ->and($manifest['contributes'])->toContain([
                 'type' => 'admin-resource',
+                'label' => 'Form submissions',
                 'class' => SubmissionResourceContribution::class,
                 'resourceClass' => SubmissionResource::class,
             ])

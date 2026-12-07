@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3d1e31f34a512de6ef106c5b6ce41cf1a5be4da9",
+                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "1ff12c9a472a2fbf63f36cba3aaf07f0fd81125731a07e7994884e09cdb7b07a",
+                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": null
@@ -908,9 +908,9 @@
         "retention-disabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3d1e31f34a512de6ef106c5b6ce41cf1a5be4da9",
+                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "1ff12c9a472a2fbf63f36cba3aaf07f0fd81125731a07e7994884e09cdb7b07a",
+                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/form-builder-retention-disabled.php"
@@ -1798,9 +1798,9 @@
         "privacy-enabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3d1e31f34a512de6ef106c5b6ce41cf1a5be4da9",
+                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "1ff12c9a472a2fbf63f36cba3aaf07f0fd81125731a07e7994884e09cdb7b07a",
+                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/privacy-enabled.php"
@@ -2701,9 +2701,9 @@
         "companions-absent": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3d1e31f34a512de6ef106c5b6ce41cf1a5be4da9",
+                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "1ff12c9a472a2fbf63f36cba3aaf07f0fd81125731a07e7994884e09cdb7b07a",
+                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/companions-absent.php"

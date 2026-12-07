@@ -42,11 +42,13 @@
     "contributes": [
         {
             "type": "admin-resource",
+            "label": "Forms",
             "class": "Capell\\FormBuilder\\Manifest\\FormResourceContribution",
             "resourceClass": "Capell\\FormBuilder\\Filament\\Resources\\Forms\\FormResource"
         },
         {
             "type": "admin-resource",
+            "label": "Form submissions",
             "class": "Capell\\FormBuilder\\Manifest\\SubmissionResourceContribution",
             "resourceClass": "Capell\\FormBuilder\\Filament\\Resources\\Submissions\\SubmissionResource"
         },
@@ -114,6 +116,9 @@
             }
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,

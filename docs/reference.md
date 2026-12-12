@@ -45,6 +45,7 @@ Form Builder is an **Available** Capell package in the **Capell Engagement & CRM
 
 ### Filament classes
 
+- `FormBuilderCluster`
 - `FormResource`
 - `CreateForm`
 - `EditForm`

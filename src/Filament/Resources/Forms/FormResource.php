@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Capell\FormBuilder\Filament\Resources\Forms;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Components\Forms\SiteSelect;
+use Capell\Admin\Filament\ListKit\Contracts\DeclaresListKit;
+use Capell\Admin\Filament\ListKit\ListKit;
+use Capell\Admin\Filament\ListKit\ListKitChart;
+use Capell\Admin\Filament\ListKit\ListKitTile;
 use Capell\Admin\Support\SiteScope;
 use Capell\FormBuilder\Actions\DispatchSubmissionWebhookAction;
 use Capell\FormBuilder\Actions\ParseNotificationRecipientsAction;
@@ -14,10 +17,13 @@ use Capell\FormBuilder\Actions\ResolveSafeSuccessRedirectUrlAction;
 use Capell\FormBuilder\Data\FormFieldData;
 use Capell\FormBuilder\Enums\FormFieldConditionOperator;
 use Capell\FormBuilder\Enums\FormFieldType;
+use Capell\FormBuilder\Enums\SubmissionStatus;
+use Capell\FormBuilder\Filament\Clusters\FormBuilderCluster;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\CreateForm;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\EditForm;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\ListForms;
 use Capell\FormBuilder\Models\Form;
+use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Rules\ValidCalculationExpression;
 use Capell\FormBuilder\Support\CalculationExpression;
 use Closure;
@@ -39,17 +45,30 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Override;
 
-final class FormResource extends Resource
+final class FormResource extends Resource implements DeclaresListKit
 {
-    protected static ?string $slug = 'form-builder/forms';
+    public const string SUBMISSIONS_THIS_WEEK = 'this_week';
+
+    public const string SUBMISSIONS_UNREAD = 'unread';
+
+    public const string SUBMISSIONS_SPAM = 'spam';
+
+    private const int CHART_DAYS = 30;
+
+    protected static ?string $cluster = FormBuilderCluster::class;
+
+    protected static ?string $slug = 'forms';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
@@ -213,7 +232,7 @@ final class FormResource extends Resource
     #[Override]
     public static function table(Table $table): Table
     {
-        return $table
+        return ListKit::collapsibleFilters($table)
             ->modifyQueryUsing(fn (Builder $query): Builder => SiteScope::applyForCurrentActor($query->with('site')))
             ->defaultSort('updated_at', 'desc')
             ->columns([
@@ -243,6 +262,16 @@ final class FormResource extends Resource
             ->filters([
                 TernaryFilter::make('is_active')
                     ->label(__('capell-form-builder::form.admin.fields.is_active')),
+                SelectFilter::make('submissions')
+                    ->label(__('capell-form-builder::form.list.submissions_filter'))
+                    ->options([
+                        self::SUBMISSIONS_THIS_WEEK => __('capell-form-builder::form.list.submissions_options.this_week'),
+                        self::SUBMISSIONS_UNREAD => __('capell-form-builder::form.list.submissions_options.unread'),
+                        self::SUBMISSIONS_SPAM => __('capell-form-builder::form.list.submissions_options.spam'),
+                    ])
+                    ->query(fn (Builder $query, array $data): Builder => is_string($data['value'] ?? null) && $data['value'] !== ''
+                        ? self::whereHasSubmissions($query, $data['value'])
+                        : $query),
             ])
             ->recordActions([
                 EditAction::make(),
@@ -253,6 +282,86 @@ final class FormResource extends Resource
     public static function getModel(): string
     {
         return Form::class;
+    }
+
+    /** @return Builder<Form> */
+    #[Override]
+    public static function listKitQuery(): Builder
+    {
+        /** @var Builder<Form> */
+        return self::getEloquentQuery()->setEagerLoads([]);
+    }
+
+    #[Override]
+    public static function listKitTiles(): array
+    {
+        return array_map(
+            static fn (array $tile): ListKitTile => ListKitTile::make($tile[0])
+                ->label(__('capell-form-builder::form.list.tiles.' . $tile[0]))
+                ->icon($tile[1])
+                ->color($tile[2])
+                ->query(fn (Builder $query): Builder => self::whereHasSubmissions($query, $tile[0]))
+                ->filters(['submissions' => ['value' => $tile[0]]]),
+            [
+                [self::SUBMISSIONS_THIS_WEEK, 'heroicon-o-inbox-arrow-down', 'primary'],
+                [self::SUBMISSIONS_UNREAD, 'heroicon-o-inbox', 'info'],
+                [self::SUBMISSIONS_SPAM, 'heroicon-o-no-symbol', 'danger'],
+            ],
+        );
+    }
+
+    /** Daily submissions to the listed forms over the last 30 days, leaving out spam. */
+    #[Override]
+    public static function listKitChart(): ListKitChart
+    {
+        return ListKitChart::make()
+            ->heading(__('capell-form-builder::form.list.chart_heading'))
+            ->data(static function (Builder $query): array {
+                $start = Carbon::today()->subDays(self::CHART_DAYS - 1);
+                /** @var array<string, int|string> $totals */
+                $totals = Submission::query()
+                    ->whereIn('form_id', $query->select($query->qualifyColumn('id')))
+                    ->where('status', '!=', SubmissionStatus::Spam->value)
+                    ->where('submitted_at', '>=', $start)
+                    ->toBase()
+                    ->selectRaw('date(submitted_at) as day, count(*) as total')
+                    ->groupBy('day')
+                    ->pluck('total', 'day')
+                    ->all();
+                $labels = [];
+                $data = [];
+
+                for ($day = 0; $day < self::CHART_DAYS; $day++) {
+                    $date = $start->copy()->addDays($day);
+                    $labels[] = $date->format('j M');
+                    $data[] = (int) ($totals[$date->toDateString()] ?? 0);
+                }
+
+                return [
+                    'labels' => $labels,
+                    'series' => [['label' => __('capell-form-builder::form.list.chart_series'), 'data' => $data]],
+                ];
+            });
+    }
+
+    /**
+     * Narrows forms to those with submissions of one kind: received this week (spam left
+     * out), unread, or caught as spam this week. Used by both the stat tiles and the filter.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function whereHasSubmissions(Builder $query, string $kind): Builder
+    {
+        $weekStart = Carbon::now()->startOfWeek();
+
+        return $query->whereHas('submissions', fn (Builder $submissions): Builder => match ($kind) {
+            self::SUBMISSIONS_UNREAD => $submissions->where('status', SubmissionStatus::New->value),
+            self::SUBMISSIONS_SPAM => $submissions->where('status', SubmissionStatus::Spam->value)->where('submitted_at', '>=', $weekStart),
+            default => $submissions->where('status', '!=', SubmissionStatus::Spam->value)->where('submitted_at', '>=', $weekStart),
+        });
     }
 
     #[Override]
@@ -293,12 +402,6 @@ final class FormResource extends Resource
     public static function getModelLabel(): string
     {
         return (string) __('capell-form-builder::navigation.form');
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
-    {
-        return NavigationGroupEnum::Marketing;
     }
 
     #[Override]

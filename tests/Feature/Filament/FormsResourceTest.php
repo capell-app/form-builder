@@ -11,6 +11,7 @@ use Capell\FormBuilder\Actions\BuildFormValidationRulesAction;
 use Capell\FormBuilder\Actions\ResolveVisibleFormFieldsAction;
 use Capell\FormBuilder\Data\SubmissionPayloadData;
 use Capell\FormBuilder\Enums\FormFieldType;
+use Capell\FormBuilder\Filament\Clusters\FormBuilderCluster;
 use Capell\FormBuilder\Filament\Resources\Forms\FormResource;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\CreateForm;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\EditForm;
@@ -45,8 +46,9 @@ beforeEach(function (): void {
     test()->actingAsAdmin();
 });
 
-it('places forms in the marketing navigation group', function (): void {
-    expect(FormResource::getNavigationGroup())->toBe(NavigationGroupEnum::Marketing)
+it('places forms in the form builder cluster under marketing', function (): void {
+    expect(FormResource::getCluster())->toBe(FormBuilderCluster::class)
+        ->and(FormBuilderCluster::getNavigationGroup())->toBe(NavigationGroupEnum::Marketing)
         ->and(FormResource::getNavigationParentItem())->toBeNull()
         ->and(FormResource::getNavigationLabel())->toBe((string) __('capell-form-builder::navigation.forms'))
         ->and(FormResource::getPages())->toHaveKeys(['index', 'create', 'edit']);

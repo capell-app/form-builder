@@ -18,12 +18,14 @@ use Capell\FormBuilder\Enums\SubmissionStatus;
 use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Support\SubmissionSiteAccess;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -41,6 +43,9 @@ final class SubmissionsTable
             ->modifyQueryUsing(fn (Builder $query): Builder => SubmissionSiteAccess::applyToQuery($query->with(['form', 'site'])))
             ->defaultSort('submitted_at', 'desc')
             ->emptyStateHeading(__('capell-form-builder::table.submissions_empty'))
+            ->description(fn (HasTable $livewire): ?string => ($livewire->getTableFilterState('hide_spam')['isActive'] ?? false)
+                ? (string) __('capell-form-builder::table.spam_hidden')
+                : null)
             ->columns([
                 TextColumn::make('form.name')
                     ->label(__('capell-form-builder::table.form'))
@@ -83,159 +88,6 @@ final class SubmissionsTable
                         ->all()),
             ])
             ->recordActions([
-                Action::make('view_payload')
-                    ->label(__('capell-form-builder::table.payload'))
-                    ->icon('heroicon-o-eye')
-                    ->visible(fn (Submission $record): bool => Gate::allows('view', $record))
-                    ->modalHeading(__('capell-form-builder::table.payload'))
-                    ->modalSubmitAction(false)
-                    ->modalContent(function (Submission $record): View {
-                        Gate::authorize('view', $record);
-
-                        return view('capell-form-builder::filament.submissions.payload', [
-                            'submission' => $record->loadMissing('form'),
-                        ]);
-                    }),
-                Action::make('mark_read')
-                    ->label(__('capell-form-builder::table.mark_read'))
-                    ->icon('heroicon-o-envelope-open')
-                    ->color('gray')
-                    ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Read
-                        && Gate::allows('update', $record))
-                    ->action(function (Submission $record): void {
-                        Gate::authorize('update', $record);
-
-                        MarkSubmissionReadAction::run($record);
-
-                        Notification::make('form-builder-submission-status-updated')
-                            ->title(__('capell-form-builder::message.status_updated'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
-                Action::make('archive')
-                    ->label(__('capell-form-builder::table.archive'))
-                    ->icon('heroicon-o-archive-box')
-                    ->color('warning')
-                    ->requiresConfirmation()
-                    ->modalHeading(__('capell-form-builder::table.archive_heading'))
-                    ->modalDescription(__('capell-form-builder::table.archive_description'))
-                    ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Archived
-                        && Gate::allows('update', $record))
-                    ->action(function (Submission $record): void {
-                        Gate::authorize('update', $record);
-
-                        ArchiveSubmissionAction::run($record);
-
-                        Notification::make('form-builder-submission-status-updated')
-                            ->title(__('capell-form-builder::message.status_updated'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
-                Action::make('apply_legal_hold')
-                    ->label(__('capell-form-builder::table.apply_legal_hold'))
-                    ->icon('heroicon-o-lock-closed')
-                    ->requiresConfirmation()
-                    ->modalHeading(__('capell-form-builder::table.apply_legal_hold_heading'))
-                    ->modalDescription(__('capell-form-builder::table.apply_legal_hold_description'))
-                    ->visible(fn (Submission $record): bool => ! $record->legal_hold && Gate::allows('update', $record))
-                    ->action(function (Submission $record): void {
-                        SetSubmissionLegalHoldAction::run($record, true);
-
-                        Notification::make('form-builder-submission-legal-hold-updated')
-                            ->title(__('capell-form-builder::message.legal_hold_applied'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
-                Action::make('release_legal_hold')
-                    ->label(__('capell-form-builder::table.release_legal_hold'))
-                    ->icon('heroicon-o-lock-open')
-                    ->requiresConfirmation()
-                    ->modalHeading(__('capell-form-builder::table.release_legal_hold_heading'))
-                    ->modalDescription(fn (Submission $record): string => $record->erasure_requested_at !== null
-                        ? __('capell-form-builder::table.release_legal_hold_erasure_description')
-                        : __('capell-form-builder::table.release_legal_hold_description'))
-                    ->visible(fn (Submission $record): bool => $record->legal_hold && Gate::allows('update', $record))
-                    ->action(function (Submission $record): void {
-                        $erased = SetSubmissionLegalHoldAction::run($record, false);
-
-                        Notification::make('form-builder-submission-legal-hold-updated')
-                            ->title($erased
-                                ? __('capell-form-builder::message.legal_hold_released_submission_erased')
-                                : __('capell-form-builder::message.legal_hold_released'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
-                Action::make('download_upload')
-                    ->label(__('capell-form-builder::table.download_upload'))
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->color('gray')
-                    ->visible(fn (Submission $record): bool => Gate::allows('view', $record)
-                        && ListSubmissionUploadsAction::run($record) !== [])
-                    ->schema(fn (Submission $record): array => [
-                        Select::make('upload')
-                            ->label(__('capell-form-builder::table.download_upload_choose'))
-                            ->options(ListSubmissionUploadsAction::run($record))
-                            ->default(array_key_first(ListSubmissionUploadsAction::run($record)))
-                            ->required()
-                            ->native(false),
-                    ])
-                    ->action(function (Submission $record, array $data) {
-                        Gate::authorize('view', $record);
-
-                        return ResolveSubmissionUploadDownloadAction::run($record, (string) $data['upload']);
-                    }),
-                Action::make('mark_spam')
-                    ->label(__('capell-form-builder::table.mark_spam'))
-                    ->icon('heroicon-o-no-symbol')
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->modalHeading(__('capell-form-builder::table.mark_spam_heading'))
-                    ->modalDescription(__('capell-form-builder::table.mark_spam_description'))
-                    ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Spam
-                        && Gate::allows('update', $record))
-                    ->action(function (Submission $record): void {
-                        Gate::authorize('update', $record);
-
-                        MarkSubmissionSpamAction::run($record);
-
-                        Notification::make('form-builder-submission-status-updated')
-                            ->title(__('capell-form-builder::message.status_updated'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
-                Action::make('delete')
-                    ->label(__('capell-form-builder::table.delete'))
-                    ->icon('heroicon-o-trash')
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->modalHeading(__('capell-form-builder::table.delete_heading'))
-                    ->modalDescription(__('capell-form-builder::table.delete_description'))
-                    ->visible(fn (Submission $record): bool => ! $record->legal_hold && Gate::allows('delete', $record))
-                    ->action(function (Submission $record): void {
-                        Gate::authorize('delete', $record);
-
-                        if (! DeleteSubmissionAction::run($record)) {
-                            Notification::make('form-builder-submission-delete-failed')
-                                ->title(__('capell-form-builder::message.submission_delete_failed'))
-                                ->icon('heroicon-o-exclamation-triangle')
-                                ->iconColor('danger')
-                                ->persistent()
-                                ->send();
-
-                            return;
-                        }
-
-                        Notification::make('form-builder-submission-deleted')
-                            ->title(__('capell-form-builder::message.submission_deleted'))
-                            ->icon('heroicon-o-check-circle')
-                            ->iconColor('success')
-                            ->send();
-                    }),
                 Action::make('reply')
                     ->label(__('capell-form-builder::table.reply'))
                     ->icon('heroicon-o-paper-airplane')
@@ -269,6 +121,164 @@ final class SubmissionsTable
                             ->iconColor('success')
                             ->send();
                     }),
+                // Reply is the everyday action; the rest are occasional and sit behind one menu.
+                ActionGroup::make([
+                    Action::make('view_payload')
+                        ->label(__('capell-form-builder::table.payload'))
+                        ->icon('heroicon-o-eye')
+                        ->visible(fn (Submission $record): bool => Gate::allows('view', $record))
+                        ->modalHeading(__('capell-form-builder::table.payload'))
+                        ->modalSubmitAction(false)
+                        ->modalContent(function (Submission $record): View {
+                            Gate::authorize('view', $record);
+
+                            return view('capell-form-builder::filament.submissions.payload', [
+                                'submission' => $record->loadMissing('form'),
+                            ]);
+                        }),
+                    Action::make('mark_read')
+                        ->label(__('capell-form-builder::table.mark_read'))
+                        ->icon('heroicon-o-envelope-open')
+                        ->color('gray')
+                        ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Read
+                            && Gate::allows('update', $record))
+                        ->action(function (Submission $record): void {
+                            Gate::authorize('update', $record);
+
+                            MarkSubmissionReadAction::run($record);
+
+                            Notification::make('form-builder-submission-status-updated')
+                                ->title(__('capell-form-builder::message.status_updated'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                    Action::make('archive')
+                        ->label(__('capell-form-builder::table.archive'))
+                        ->icon('heroicon-o-archive-box')
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('capell-form-builder::table.archive_heading'))
+                        ->modalDescription(__('capell-form-builder::table.archive_description'))
+                        ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Archived
+                            && Gate::allows('update', $record))
+                        ->action(function (Submission $record): void {
+                            Gate::authorize('update', $record);
+
+                            ArchiveSubmissionAction::run($record);
+
+                            Notification::make('form-builder-submission-status-updated')
+                                ->title(__('capell-form-builder::message.status_updated'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                    Action::make('apply_legal_hold')
+                        ->label(__('capell-form-builder::table.apply_legal_hold'))
+                        ->icon('heroicon-o-lock-closed')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('capell-form-builder::table.apply_legal_hold_heading'))
+                        ->modalDescription(__('capell-form-builder::table.apply_legal_hold_description'))
+                        ->visible(fn (Submission $record): bool => ! $record->legal_hold && Gate::allows('update', $record))
+                        ->action(function (Submission $record): void {
+                            SetSubmissionLegalHoldAction::run($record, true);
+
+                            Notification::make('form-builder-submission-legal-hold-updated')
+                                ->title(__('capell-form-builder::message.legal_hold_applied'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                    Action::make('release_legal_hold')
+                        ->label(__('capell-form-builder::table.release_legal_hold'))
+                        ->icon('heroicon-o-lock-open')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('capell-form-builder::table.release_legal_hold_heading'))
+                        ->modalDescription(fn (Submission $record): string => $record->erasure_requested_at !== null
+                            ? __('capell-form-builder::table.release_legal_hold_erasure_description')
+                            : __('capell-form-builder::table.release_legal_hold_description'))
+                        ->visible(fn (Submission $record): bool => $record->legal_hold && Gate::allows('update', $record))
+                        ->action(function (Submission $record): void {
+                            $erased = SetSubmissionLegalHoldAction::run($record, false);
+
+                            Notification::make('form-builder-submission-legal-hold-updated')
+                                ->title($erased
+                                    ? __('capell-form-builder::message.legal_hold_released_submission_erased')
+                                    : __('capell-form-builder::message.legal_hold_released'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                    Action::make('download_upload')
+                        ->label(__('capell-form-builder::table.download_upload'))
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->color('gray')
+                        ->visible(fn (Submission $record): bool => Gate::allows('view', $record)
+                            && ListSubmissionUploadsAction::run($record) !== [])
+                        ->schema(fn (Submission $record): array => [
+                            Select::make('upload')
+                                ->label(__('capell-form-builder::table.download_upload_choose'))
+                                ->options(ListSubmissionUploadsAction::run($record))
+                                ->default(array_key_first(ListSubmissionUploadsAction::run($record)))
+                                ->required()
+                                ->native(false),
+                        ])
+                        ->action(function (Submission $record, array $data) {
+                            Gate::authorize('view', $record);
+
+                            return ResolveSubmissionUploadDownloadAction::run($record, (string) $data['upload']);
+                        }),
+                    Action::make('mark_spam')
+                        ->label(__('capell-form-builder::table.mark_spam'))
+                        ->icon('heroicon-o-no-symbol')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('capell-form-builder::table.mark_spam_heading'))
+                        ->modalDescription(__('capell-form-builder::table.mark_spam_description'))
+                        ->visible(fn (Submission $record): bool => $record->status !== SubmissionStatus::Spam
+                            && Gate::allows('update', $record))
+                        ->action(function (Submission $record): void {
+                            Gate::authorize('update', $record);
+
+                            MarkSubmissionSpamAction::run($record);
+
+                            Notification::make('form-builder-submission-status-updated')
+                                ->title(__('capell-form-builder::message.status_updated'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                    Action::make('delete')
+                        ->label(__('capell-form-builder::table.delete'))
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading(__('capell-form-builder::table.delete_heading'))
+                        ->modalDescription(__('capell-form-builder::table.delete_description'))
+                        ->visible(fn (Submission $record): bool => ! $record->legal_hold && Gate::allows('delete', $record))
+                        ->action(function (Submission $record): void {
+                            Gate::authorize('delete', $record);
+
+                            if (! DeleteSubmissionAction::run($record)) {
+                                Notification::make('form-builder-submission-delete-failed')
+                                    ->title(__('capell-form-builder::message.submission_delete_failed'))
+                                    ->icon('heroicon-o-exclamation-triangle')
+                                    ->iconColor('danger')
+                                    ->persistent()
+                                    ->send();
+
+                                return;
+                            }
+
+                            Notification::make('form-builder-submission-deleted')
+                                ->title(__('capell-form-builder::message.submission_deleted'))
+                                ->icon('heroicon-o-check-circle')
+                                ->iconColor('success')
+                                ->send();
+                        }),
+                ])
+                    ->label(__('capell-admin::list_kit.more_actions'))
+                    ->color('gray'),
             ])
             ->headerActions([
                 Action::make('export')

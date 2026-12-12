@@ -25,6 +25,7 @@ return [
     'download_upload_choose' => 'File',
     'export' => 'Export CSV',
     'hide_spam' => 'Hide spam',
+    'spam_hidden' => 'Spam is hidden. Switch off Hide spam in the filters to see it.',
     'file_reference' => ':name (:size)',
     'form' => 'Form',
     'mark_read' => 'Mark read',

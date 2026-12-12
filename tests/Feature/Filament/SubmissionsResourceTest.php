@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\FormBuilder\Actions\BuildSubmissionPayloadEntriesAction;
 use Capell\FormBuilder\Enums\SubmissionStatus;
+use Capell\FormBuilder\Filament\Clusters\FormBuilderCluster;
 use Capell\FormBuilder\Filament\Resources\Submissions\Pages\ListSubmissions;
 use Capell\FormBuilder\Filament\Resources\Submissions\SubmissionResource;
 use Capell\FormBuilder\Mail\SubmissionReplyMail;
@@ -142,8 +143,9 @@ it('allows users with submission view permission to access submissions', functio
         ->and(SubmissionResource::canViewAny())->toBeTrue();
 });
 
-it('places submissions in the marketing navigation group', function (): void {
-    expect(SubmissionResource::getNavigationGroup())->toBe(NavigationGroupEnum::Marketing)
+it('places submissions in the form builder cluster under marketing', function (): void {
+    expect(SubmissionResource::getCluster())->toBe(FormBuilderCluster::class)
+        ->and(FormBuilderCluster::getNavigationGroup())->toBe(NavigationGroupEnum::Marketing)
         ->and(SubmissionResource::getNavigationParentItem())->toBeNull()
         ->and(SubmissionResource::getNavigationSort())->toBe(10);
 });

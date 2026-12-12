@@ -1302,7 +1302,7 @@ it('renders contact form controls with light and dark treatments', function (str
         expect(explode(' ', $element->getAttribute('class')))->toContain(...$classes);
     }
 
-    expect($html)->not->toContain('capell-app/form-builder', 'data-model', 'data-field-path');
+    expect($html)->not->toContain('capell-app/form-builder')->not->toContain('data-model')->not->toContain('data-field-path');
 })->with(['text', 'textarea', 'select', 'file', 'payment']);
 
 it('renders dark contact step navigation without losing touch targets', function (): void {

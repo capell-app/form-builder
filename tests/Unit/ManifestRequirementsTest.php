@@ -130,7 +130,7 @@ describe('form-builder capell.json manifest', function (): void {
                 'DeleteAny:Submission',
                 'Export:Submission',
             ])
-            ->and($manifest['contributionTraceability']['deferredContributions'])->not->toContain('admin-resource', 'model');
+            ->and($manifest['contributionTraceability']['deferredContributions'])->not->toContain('admin-resource')->not->toContain('model');
     });
 
     it('declares the typed public form tool contract', function (): void {

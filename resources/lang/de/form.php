@@ -141,4 +141,19 @@ return [
         'notification_email_changed' => 'Eine Site-Spezifikation hat geändert, wohin das Formular ":form" seine Nachrichten sendet',
         'unknown_page' => 'Das Formular ":form" soll auf der Seite ":page" platziert werden, aber die Site-Spezifikation enthält keine Seite mit diesem Slug. Fügen Sie die Seite zur Spezifikation hinzu oder entfernen Sie placeOnPage und wenden Sie die Spezifikation dann erneut an. Es wurde nichts geändert.',
     ],
+    'list' => [
+        'tiles' => [
+            'this_week' => 'Formulare mit Einsendungen diese Woche',
+            'unread' => 'Formulare mit ungelesenen Einsendungen',
+            'spam' => 'Formulare mit abgefangenem Spam diese Woche',
+        ],
+        'submissions_filter' => 'Einsendungen',
+        'submissions_options' => [
+            'this_week' => 'Diese Woche eingegangen',
+            'unread' => 'Ungelesen',
+            'spam' => 'Spam diese Woche abgefangen',
+        ],
+        'chart_heading' => 'Einsendungen in den letzten 30 Tagen',
+        'chart_series' => 'Einsendungen',
+    ],
 ];

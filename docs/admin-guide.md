@@ -6,7 +6,7 @@ This guide is for editors who build forms and owners deciding where submissions 
 
 ### How to build a form
 
-1. Open **Marketing > Forms** and create a new form.
+1. Open **Grow > Form builder > Forms** and create a new form.
 2. Choose the **Site**, give the form a clear **Name**, and enter a unique **Key** for the frontend component to resolve.
 3. Add fields by choosing each one's **Key**, **Label**, and **Type** (text, email, select, and so on). Reorder the schema entries when their public order needs to change.
 4. Mark the fields people must complete as required.
@@ -17,7 +17,7 @@ This guide is for editors who build forms and owners deciding where submissions 
 
 ### How to review your forms
 
-1. Open **Marketing > Forms**.
+1. Open **Grow > Form builder > Forms**.
 2. The list shows each form's **Name**, **Key**, site, submission count, and whether it is **Active**.
 3. Open any form to edit it, or create a new one.
 
@@ -32,7 +32,7 @@ This guide is for editors who build forms and owners deciding where submissions 
 
 ### How to view submissions
 
-1. Open **Marketing > Form submissions**.
+1. Open **Grow > Form builder > Form submissions**.
 2. Triage entries that are **New**, **Read**, **Spam**, or **Archived**.
 
 ![Triage unread, spam, archived, and normal submissions.](screenshots/submissions-index.png)
@@ -78,7 +78,7 @@ Existing submissions keep their original answer keys and use the form's current 
 
 | Role       | First useful screen                                                 |
 | ---------- | ------------------------------------------------------------------- |
-| Editor     | **Forms** and **Form submissions** in Marketing                     |
+| Editor     | **Forms** and **Form submissions** in Grow > Form builder           |
 | Site owner | Form settings: **Notification email**, storage, and spam protection |
 
 ## Troubleshooting for editors

@@ -74,6 +74,10 @@ final class SubmissionsTable
                         'name',
                         modifyQueryUsing: fn (Builder $query): Builder => SubmissionSiteAccess::applyToSiteScopedQuery($query),
                     ),
+                SelectFilter::make('site_id')
+                    ->label(__('capell-form-builder::table.site'))
+                    ->relationship('site', 'name', modifyQueryUsing: fn (Builder $query): Builder => SubmissionSiteAccess::applyToSiteScopedQuery($query, null, 'id'))
+                    ->searchable(),
                 Filter::make('hide_spam')
                     ->label(__('capell-form-builder::table.hide_spam'))
                     ->toggle()

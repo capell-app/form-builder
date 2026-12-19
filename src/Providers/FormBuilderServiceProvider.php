@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FormBuilder\Providers;
 
+use Capell\Admin\Contracts\Dashboard\DashboardContentCountContributor;
 use Capell\Admin\Data\AdminSurfaceContributionData;
 use Capell\Admin\Data\MarketingStudioActionData;
 use Capell\Admin\Enums\MarketingStudioSectionEnum;
@@ -39,6 +40,7 @@ use Capell\FormBuilder\Models\Form;
 use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Policies\FormPolicy;
 use Capell\FormBuilder\Policies\SubmissionPolicy;
+use Capell\FormBuilder\Support\Dashboard\FormBuilderDashboardContentCountContributor;
 use Capell\FormBuilder\Support\DnsFormBuilderWebhookHostResolver;
 use Capell\FormBuilder\Support\FormRequestContext;
 use Capell\FormBuilder\Support\FormSubmissionThrottle;
@@ -167,6 +169,7 @@ final class FormBuilderServiceProvider extends AbstractPackageServiceProvider
             ->registerResources()
             ->registerMarketingStudioActions()
             ->registerPrivacyContributors()
+            ->registerDashboardContentCounts()
             ->registerPackageLivewireComponents()
             ->registerBladeComponents()
             ->registerLayoutBuilderWidget()
@@ -210,6 +213,13 @@ final class FormBuilderServiceProvider extends AbstractPackageServiceProvider
                 );
             },
         );
+
+        return $this;
+    }
+
+    private function registerDashboardContentCounts(): self
+    {
+        $this->app->tag([FormBuilderDashboardContentCountContributor::class], DashboardContentCountContributor::TAG);
 
         return $this;
     }

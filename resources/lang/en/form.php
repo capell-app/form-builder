@@ -6,7 +6,7 @@ return [
     'calculation_failed' => 'This value could not be calculated. Please contact the form owner.',
     'invalid_calculation_expression' => 'Enter a valid arithmetic expression using numbers, field keys, parentheses and +, -, * or /.',
     'admin' => [
-        'condition_cycle' => 'These conditions depend on each other in a loop (:fields), so none of the fields can ever be shown reliably. Remove one of the conditions.',
+        'condition_cycle' => 'These conditions depend on each other in a loop (:fields), so the fields cannot be shown reliably. Remove one condition.',
         'condition_self_reference' => 'A field cannot be shown or hidden based on its own answer (:key). Choose a different field.',
         'condition_unknown_field' => 'No field in this form has the key ":key", so this condition would always hide the field and skip its validation. Use one of: :available.',
         'unstored_delivery' => [
@@ -18,9 +18,9 @@ return [
         'validation_rule_exceeds_cap' => '":rule" is above the limit for this field type, so visitors will be held to :max characters instead.',
         'validation_rule_file_only' => '":rule" only applies to file upload fields.',
         'validation_rule_unsupported' => '":rule" is not a supported rule and would be ignored. Supported rules: :supported.',
-        'duplicate_field_key' => 'These fields share a key: :fields. Give each field a unique key across all steps and conditions. Update any integrations or conditions that use a changed key; existing submissions keep their original keys.',
+        'duplicate_field_key' => 'These fields share a key: :fields. Give each a unique key, then update any integrations or conditions that use a changed key. Existing submissions keep their original keys.',
         'notification_email_invalid' => ':address is not a valid email address. Separate several recipients with commas.',
-        'success_redirect_url_invalid' => 'Use a path on this site that starts with a single slash, or a full https address. Other addresses are refused so visitors are never sent somewhere unsafe.',
+        'success_redirect_url_invalid' => 'Use a path on this site starting with a single slash, or a full https address. Other addresses are refused to keep visitors safe.',
         'fields' => [
             'accepted_file_types' => 'Accepted file types',
             'autoresponder_body' => 'Autoresponder body',
@@ -61,7 +61,7 @@ return [
             'step_key' => 'Step key',
             'store_submissions' => 'Store submissions',
             'store_submissions_help' => 'Saved submissions are listed here and trigger notification email, autoresponder, webhook, payment checkout and connected Contacts or Newsletter mappings.',
-            'store_submissions_off_help' => 'Answers are not saved. Notification email, autoresponder, webhook, payment checkout and Contacts or Newsletter mappings will not run; only custom listeners of the submission event receive the answers.',
+            'store_submissions_off_help' => 'Answers are not saved. Notification email, autoresponder, webhook, payment checkout and Contacts or Newsletter mappings will not run. Only custom submission-event listeners receive the answers.',
             'store_submissions_off_skipped' => 'Answers are not saved, so this form will not send its :deliveries. Contacts and Newsletter mappings also need stored submissions. Visitors still see the success message.',
             'success_redirect_url' => 'Success redirect URL',
             'submissions_count' => 'Submissions',

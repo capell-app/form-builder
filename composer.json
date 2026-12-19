@@ -9,7 +9,7 @@
         "cms"
     ],
     "homepage": "https://github.com/capell-app/form-builder",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Capell Team",
@@ -19,8 +19,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.92",
-        "capell-app/core": "^1.0.89",
+        "capell-app/admin": "^1.0.95",
+        "capell-app/core": "^1.0.95",
         "capell-app/frontend": "^1.0"
     },
     "conflict": {

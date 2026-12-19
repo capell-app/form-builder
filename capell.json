@@ -10,7 +10,7 @@
     "description": "Build your own contact, quote and application forms, with answers arriving in an admin inbox you can reply from.",
     "product": {
         "group": "Capell Engagement & CRM",
-        "tier": "premium",
+        "tier": "free",
         "bundle": "engagement-crm"
     },
     "namespace": "Capell\\FormBuilder",
@@ -352,10 +352,10 @@
         }
     ],
     "commercial": {
-        "proposedLicense": "paid",
+        "proposedLicense": "free",
         "requestedCertification": "first-party",
-        "supportPolicy": "priority",
-        "privateDocsRequested": true
+        "supportPolicy": "capell-first-party",
+        "privateDocsRequested": false
     },
     "marketplace": {
         "summary": "Forms with questions that change with earlier answers, steps, file uploads, auto-replies and an inbox that sorts spam.",

@@ -52,7 +52,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
 use Override;
 
@@ -317,13 +317,12 @@ final class FormResource extends Resource implements DeclaresListKit
         return ListKitChart::make()
             ->heading(__('capell-form-builder::form.list.chart_heading'))
             ->data(static function (Builder $query): array {
-                $start = Carbon::today()->subDays(self::CHART_DAYS - 1);
+                $start = Date::today()->subDays(self::CHART_DAYS - 1);
                 /** @var array<string, int|string> $totals */
                 $totals = Submission::query()
                     ->whereIn('form_id', $query->select($query->qualifyColumn('id')))
                     ->where('status', '!=', SubmissionStatus::Spam->value)
                     ->where('submitted_at', '>=', $start)
-                    ->toBase()
                     ->selectRaw('date(submitted_at) as day, count(*) as total')
                     ->groupBy('day')
                     ->pluck('total', 'day')
@@ -333,7 +332,7 @@ final class FormResource extends Resource implements DeclaresListKit
 
                 for ($day = 0; $day < self::CHART_DAYS; $day++) {
                     $date = $start->copy()->addDays($day);
-                    $labels[] = $date->format('j M');
+                    $labels[] = $date->translatedFormat('j M');
                     $data[] = (int) ($totals[$date->toDateString()] ?? 0);
                 }
 
@@ -355,7 +354,7 @@ final class FormResource extends Resource implements DeclaresListKit
      */
     public static function whereHasSubmissions(Builder $query, string $kind): Builder
     {
-        $weekStart = Carbon::now()->startOfWeek();
+        $weekStart = Date::now()->startOfWeek();
 
         return $query->whereHas('submissions', fn (Builder $submissions): Builder => match ($kind) {
             self::SUBMISSIONS_UNREAD => $submissions->where('status', SubmissionStatus::New->value),

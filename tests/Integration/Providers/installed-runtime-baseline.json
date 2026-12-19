@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
+                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": null
@@ -743,6 +743,9 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -760,6 +763,9 @@
                     ]
                 },
                 "tags": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -908,9 +914,9 @@
         "retention-disabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
+                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/form-builder-retention-disabled.php"
@@ -1636,6 +1642,9 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -1653,6 +1662,9 @@
                     ]
                 },
                 "tags": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -1798,9 +1810,9 @@
         "privacy-enabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
+                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/privacy-enabled.php"
@@ -2536,6 +2548,9 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -2553,6 +2568,9 @@
                     ]
                 },
                 "tags": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -2701,9 +2719,9 @@
         "companions-absent": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "bfaece9f89c59139e7e993b27550a03fd734affb7f983dcca48bad2c01e18ece",
+                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/companions-absent.php"
@@ -3439,6 +3457,9 @@
                     ]
                 ],
                 "tagged-consumers": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],
@@ -3456,6 +3477,9 @@
                     ]
                 },
                 "tags": {
+                    "capell.admin.dashboard-content-counts": [
+                        "Capell\\FormBuilder\\Support\\Dashboard\\FormBuilderDashboardContentCountContributor"
+                    ],
                     "capell.layout_builder.public_layout_widget_availability": [
                         "Capell\\FormBuilder\\Bridges\\LayoutBuilder\\FormWidgetAvailability"
                     ],

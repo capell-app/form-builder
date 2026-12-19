@@ -13,6 +13,7 @@ use Capell\FormBuilder\Providers\FormBuilderServiceProvider;
 use Capell\Frontend\Providers\FrontendServiceProvider;
 use Capell\Payments\Providers\PaymentsServiceProvider;
 use Capell\Tests\AbstractTestCase;
+use Capell\Tests\Support\ManifestProviders;
 use Livewire\LivewireServiceProvider;
 use Override;
 
@@ -33,7 +34,7 @@ class FormBuilderTestCase extends AbstractTestCase
             ...parent::getPackageProviders($app),
             FrontendServiceProvider::class,
             AdminServiceProvider::class,
-            PaymentsServiceProvider::class,
+            ...ManifestProviders::for('payments'),
             FormBuilderServiceProvider::class,
             LivewireServiceProvider::class,
             AdminPanelProvider::class,

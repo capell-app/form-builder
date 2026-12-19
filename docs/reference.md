@@ -9,7 +9,7 @@ Developer reference for `capell-app/form-builder`. Start with the [README](../RE
 Form Builder is an **Available** Capell package in the **Capell Engagement & CRM** product group. It ships as `capell-app/form-builder` and extends these surfaces: admin, frontend.
 
 - Status: Available
-- Tier: paid
+- Tier: free
 - Bundle: engagement-crm
 - Composer package: `capell-app/form-builder`
 - Namespace: `Capell\FormBuilder`

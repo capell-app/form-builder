@@ -508,6 +508,29 @@ it('renders a safe fallback when a public form handle is unavailable', function 
         ->assertSeeHtml('href="mailto:hello@example.test"');
 });
 
+it('does not call a form unavailable before it has been asked for', function (bool $exists): void {
+    $site = Site::factory()->withTranslations()->create();
+    bindFormBuilderFrontendSite($site);
+    if ($exists) {
+        Form::factory()->for($site)->create(['handle' => 'enquiry']);
+    }
+
+    $component = livewire('public-form', ['widgetData' => [
+        'form_handle' => 'enquiry',
+        'fallback_label' => 'Email the team',
+        'fallback_url' => 'mailto:hello@example.test',
+    ]])
+        ->assertDontSee(__('capell-form-builder::message.form_unavailable'))
+        ->assertSeeHtml('<noscript>')
+        ->assertSee('Email the team')
+        ->call('loadForm')
+        ->assertDontSeeHtml('<noscript>');
+
+    $exists
+        ? $component->assertSeeHtml('<form')->assertDontSee('Email the team')
+        : $component->assertSee(__('capell-form-builder::message.form_unavailable'))->assertSee('Email the team');
+})->with(['a form of the site' => true, 'no such form' => false]);
+
 it('uses unique child form keys for repeated form elements', function (): void {
     $form = Form::factory()->create([
         'name' => 'Contact',

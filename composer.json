@@ -19,11 +19,12 @@
     ],
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.95",
-        "capell-app/core": "^1.0.95",
-        "capell-app/frontend": "^1.0"
+        "capell-app/admin": "^1.0.100",
+        "capell-app/core": "^1.0.100",
+        "capell-app/frontend": "^1.0.31"
     },
     "conflict": {
+        "capell-app/layout-builder": "<1.0.67",
         "capell-app/privacy-center": "<1.1.10"
     },
     "suggest": {

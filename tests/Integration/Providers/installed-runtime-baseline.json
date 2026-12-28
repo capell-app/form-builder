@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
+                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
+                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": null
@@ -251,29 +251,6 @@
                             "badge": null,
                             "badgeColor": null,
                             "description": null,
-                            "icon": "heroicon-o-inbox-stack",
-                            "key": "form-builder.submissions",
-                            "label": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
-                                []
-                            ],
-                            "section": "forms",
-                            "sort": 10,
-                            "url": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
-                                []
-                            ],
-                            "visible": true
-                        }
-                    ],
-                    [
-                        "Capell\\Admin\\Data\\MarketingStudioActionData",
-                        {
-                            "badge": null,
-                            "badgeColor": null,
-                            "description": null,
                             "icon": "heroicon-o-clipboard-document-list",
                             "key": "form-builder.forms",
                             "label": [
@@ -286,6 +263,29 @@
                             "url": [
                                 "<package>/src/Providers/FormBuilderServiceProvider.php",
                                 "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=b7536f7bfd2e3eab8a385aa3ad6af77d",
+                                []
+                            ],
+                            "visible": true
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\MarketingStudioActionData",
+                        {
+                            "badge": null,
+                            "badgeColor": null,
+                            "description": null,
+                            "icon": "heroicon-o-inbox-stack",
+                            "key": "form-builder.submissions",
+                            "label": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
+                                []
+                            ],
+                            "section": "forms",
+                            "sort": 10,
+                            "url": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
                                 []
                             ],
                             "visible": true
@@ -559,6 +559,11 @@
                             ]
                         }
                     },
+                    "Capell\\Core\\Support\\Capabilities\\CapabilityRegistry": {
+                        "items": {
+                            "Capell\\Core\\Contracts\\Capabilities\\FormCatalogue": "Capell\\FormBuilder\\Support\\Capabilities\\SiteFormCatalogue"
+                        }
+                    },
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "Form": "Capell\\FormBuilder\\Models\\Form",
@@ -647,6 +652,41 @@
                                 ]
                             }
                         }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell-form-builder::widget.form": {
+                                "description": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": null,
+                                "icon": "heroicon-o-clipboard-document-list",
+                                "name": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     }
                 },
                 "renderables": [
@@ -696,6 +736,7 @@
                         "capell/payments/forms/{submission}/checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -713,6 +754,7 @@
                         "capell/payments/forms/{submission}/selected-checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -914,9 +956,9 @@
         "retention-disabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
+                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
+                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/form-builder-retention-disabled.php"
@@ -1157,29 +1199,6 @@
                             "badge": null,
                             "badgeColor": null,
                             "description": null,
-                            "icon": "heroicon-o-inbox-stack",
-                            "key": "form-builder.submissions",
-                            "label": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
-                                []
-                            ],
-                            "section": "forms",
-                            "sort": 10,
-                            "url": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
-                                []
-                            ],
-                            "visible": true
-                        }
-                    ],
-                    [
-                        "Capell\\Admin\\Data\\MarketingStudioActionData",
-                        {
-                            "badge": null,
-                            "badgeColor": null,
-                            "description": null,
                             "icon": "heroicon-o-clipboard-document-list",
                             "key": "form-builder.forms",
                             "label": [
@@ -1192,6 +1211,29 @@
                             "url": [
                                 "<package>/src/Providers/FormBuilderServiceProvider.php",
                                 "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=b7536f7bfd2e3eab8a385aa3ad6af77d",
+                                []
+                            ],
+                            "visible": true
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\MarketingStudioActionData",
+                        {
+                            "badge": null,
+                            "badgeColor": null,
+                            "description": null,
+                            "icon": "heroicon-o-inbox-stack",
+                            "key": "form-builder.submissions",
+                            "label": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
+                                []
+                            ],
+                            "section": "forms",
+                            "sort": 10,
+                            "url": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
                                 []
                             ],
                             "visible": true
@@ -1465,6 +1507,11 @@
                             ]
                         }
                     },
+                    "Capell\\Core\\Support\\Capabilities\\CapabilityRegistry": {
+                        "items": {
+                            "Capell\\Core\\Contracts\\Capabilities\\FormCatalogue": "Capell\\FormBuilder\\Support\\Capabilities\\SiteFormCatalogue"
+                        }
+                    },
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "Form": "Capell\\FormBuilder\\Models\\Form",
@@ -1553,6 +1600,41 @@
                                 ]
                             }
                         }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell-form-builder::widget.form": {
+                                "description": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": null,
+                                "icon": "heroicon-o-clipboard-document-list",
+                                "name": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     }
                 },
                 "renderables": [
@@ -1602,6 +1684,7 @@
                         "capell/payments/forms/{submission}/checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -1619,6 +1702,7 @@
                         "capell/payments/forms/{submission}/selected-checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -1810,9 +1894,9 @@
         "privacy-enabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
+                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
+                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/privacy-enabled.php"
@@ -2056,29 +2140,6 @@
                             "badge": null,
                             "badgeColor": null,
                             "description": null,
-                            "icon": "heroicon-o-inbox-stack",
-                            "key": "form-builder.submissions",
-                            "label": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
-                                []
-                            ],
-                            "section": "forms",
-                            "sort": 10,
-                            "url": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
-                                []
-                            ],
-                            "visible": true
-                        }
-                    ],
-                    [
-                        "Capell\\Admin\\Data\\MarketingStudioActionData",
-                        {
-                            "badge": null,
-                            "badgeColor": null,
-                            "description": null,
                             "icon": "heroicon-o-clipboard-document-list",
                             "key": "form-builder.forms",
                             "label": [
@@ -2091,6 +2152,29 @@
                             "url": [
                                 "<package>/src/Providers/FormBuilderServiceProvider.php",
                                 "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=b7536f7bfd2e3eab8a385aa3ad6af77d",
+                                []
+                            ],
+                            "visible": true
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\MarketingStudioActionData",
+                        {
+                            "badge": null,
+                            "badgeColor": null,
+                            "description": null,
+                            "icon": "heroicon-o-inbox-stack",
+                            "key": "form-builder.submissions",
+                            "label": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
+                                []
+                            ],
+                            "section": "forms",
+                            "sort": 10,
+                            "url": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
                                 []
                             ],
                             "visible": true
@@ -2364,6 +2448,11 @@
                             ]
                         }
                     },
+                    "Capell\\Core\\Support\\Capabilities\\CapabilityRegistry": {
+                        "items": {
+                            "Capell\\Core\\Contracts\\Capabilities\\FormCatalogue": "Capell\\FormBuilder\\Support\\Capabilities\\SiteFormCatalogue"
+                        }
+                    },
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "Form": "Capell\\FormBuilder\\Models\\Form",
@@ -2452,6 +2541,41 @@
                                 ]
                             }
                         }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell-form-builder::widget.form": {
+                                "description": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": null,
+                                "icon": "heroicon-o-clipboard-document-list",
+                                "name": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     }
                 },
                 "renderables": [
@@ -2501,6 +2625,7 @@
                         "capell/payments/forms/{submission}/checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -2518,6 +2643,7 @@
                         "capell/payments/forms/{submission}/selected-checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -2719,9 +2845,9 @@
         "companions-absent": {
             "source": {
                 "ref": "HEAD",
-                "commit": "856eba49630183602e65e1465d9b081cc6bb28c3",
+                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "495eb294873145b24cf05a3689a8b2c5cf28ca54588a31b79882e1944211f1a4",
+                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/companions-absent.php"
@@ -2965,29 +3091,6 @@
                             "badge": null,
                             "badgeColor": null,
                             "description": null,
-                            "icon": "heroicon-o-inbox-stack",
-                            "key": "form-builder.submissions",
-                            "label": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
-                                []
-                            ],
-                            "section": "forms",
-                            "sort": 10,
-                            "url": [
-                                "<package>/src/Providers/FormBuilderServiceProvider.php",
-                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
-                                []
-                            ],
-                            "visible": true
-                        }
-                    ],
-                    [
-                        "Capell\\Admin\\Data\\MarketingStudioActionData",
-                        {
-                            "badge": null,
-                            "badgeColor": null,
-                            "description": null,
                             "icon": "heroicon-o-clipboard-document-list",
                             "key": "form-builder.forms",
                             "label": [
@@ -3000,6 +3103,29 @@
                             "url": [
                                 "<package>/src/Providers/FormBuilderServiceProvider.php",
                                 "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=b7536f7bfd2e3eab8a385aa3ad6af77d",
+                                []
+                            ],
+                            "visible": true
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\MarketingStudioActionData",
+                        {
+                            "badge": null,
+                            "badgeColor": null,
+                            "description": null,
+                            "icon": "heroicon-o-inbox-stack",
+                            "key": "form-builder.submissions",
+                            "label": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=84502d7918c7d6133ab9593e874312ea",
+                                []
+                            ],
+                            "section": "forms",
+                            "sort": 10,
+                            "url": [
+                                "<package>/src/Providers/FormBuilderServiceProvider.php",
+                                "Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider():string bound=Capell\\FormBuilder\\Providers\\FormBuilderServiceProvider source=5229f55515e91ed2c27a9b764095963f",
                                 []
                             ],
                             "visible": true
@@ -3273,6 +3399,11 @@
                             ]
                         }
                     },
+                    "Capell\\Core\\Support\\Capabilities\\CapabilityRegistry": {
+                        "items": {
+                            "Capell\\Core\\Contracts\\Capabilities\\FormCatalogue": "Capell\\FormBuilder\\Support\\Capabilities\\SiteFormCatalogue"
+                        }
+                    },
                     "Capell\\Core\\Support\\CapellCoreManager": {
                         "models": {
                             "Form": "Capell\\FormBuilder\\Models\\Form",
@@ -3361,6 +3492,41 @@
                                 ]
                             }
                         }
+                    },
+                    "Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry": {
+                        "copy": {
+                            "capell-form-builder::widget.form": {
+                                "description": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "generated": null,
+                                "icon": "heroicon-o-clipboard-document-list",
+                                "name": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ],
+                                "words": [
+                                    "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
+                                    "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
+                                    {
+                                        "line": {
+                                            "object": "Closure"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     }
                 },
                 "renderables": [
@@ -3410,6 +3576,7 @@
                         "capell/payments/forms/{submission}/checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"
@@ -3427,6 +3594,7 @@
                         "capell/payments/forms/{submission}/selected-checkout",
                         ["GET", "HEAD"],
                         [
+                            "Capell\\FormBuilder\\Http\\Middleware\\SpeakSiteLanguage",
                             "web",
                             "throttle:capell-form-builder-checkout",
                             "signed"

@@ -6,6 +6,7 @@ namespace Capell\FormBuilder\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\FormBuilder\Models\Form;
 use Illuminate\Foundation\Auth\User;
 use Throwable;
@@ -94,7 +95,7 @@ final class FormPolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission($ability, self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission($ability, self::SUBJECT));
         } catch (Throwable) {
             return false;
         }
@@ -106,6 +107,6 @@ final class FormPolicy
             return true;
         }
 
-        return $user->getAssignedSiteIds()->contains($form->site_id);
+        return resolve(UserAccess::class)->assignedSiteIds($user)->contains($form->site_id);
     }
 }

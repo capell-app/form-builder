@@ -11,7 +11,7 @@ This guide is for editors who build forms and owners deciding where submissions 
 3. Add fields by choosing each one's **Key**, **Label**, and **Type** (text, email, select, and so on). Reorder the schema entries when their public order needs to change.
 4. Mark the fields people must complete as required.
 5. Set validation and form settings such as **Store submissions**, **Notification email**, autoresponder, success message or redirect, and webhook URL as needed. Leave **Active** on only when it is ready for visitors.
-6. Save the form. The editor opens **Put this form on a page** with placement and test instructions. You can reopen that action from the saved form. Saving does not publish a page.
+6. Save the form. The editor opens **Put this form on a page** with placement and test instructions. You can reopen that action from the saved form. Saving alone does not put the form on a page.
 
 ![Build or adjust a form's fields, field types, validation, and notification settings.](screenshots/create-edit-form-schema-screen.png)
 
@@ -26,8 +26,8 @@ This guide is for editors who build forms and owners deciding where submissions 
 ### How to embed a form on a page
 
 1. Open the saved form's **Put this form on a page** action. Keep **Store submissions** on if you need an inbox record of the test.
-2. With Layout Builder, add a widget that uses the **Form** component to the page and choose this form in its **Form** setting. If other pages share the layout, copy the layout first so the form appears only on this page. Otherwise give the developer the key and site shown in the action; they must wire the supported public form component into the page or layout first.
-3. Save the page as a draft and preview it. Only an **active**, same-site form renders; inactive, missing and foreign-site keys show the unavailable fallback. Publish explicitly when ready.
+2. With Layout Builder, choose the page and press **Put the form on this page**. The form goes straight after the words of the page. If other pages share the layout, this page gets its own copy first, so the form appears only here. If visitors can open the page, they see the form at once. A page whose layout you may not change, or whose changes wait for approval, is not in the list. Without Layout Builder, give the developer the key and site shown in the action; they must wire the supported public form component into the page or layout first.
+3. Without Layout Builder, save the page as a draft, preview it and publish it when ready. Only an **active**, same-site form renders; inactive, missing and foreign-site keys show the unavailable fallback.
 4. Open the public page and send a clearly labelled test enquiry. Use **View submissions** to inspect the stored fields and check any configured notification inbox. This link requires submission-view permission; ask an authorised colleague to check if you cannot view submissions.
 
 ### How to view submissions

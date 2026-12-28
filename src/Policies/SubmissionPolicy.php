@@ -6,6 +6,7 @@ namespace Capell\FormBuilder\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\FormBuilder\Enums\SubmissionStatus;
 use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Support\SubmissionSiteAccess;
@@ -100,7 +101,7 @@ final class SubmissionPolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission($ability, self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission($ability, self::SUBJECT));
         } catch (Throwable) {
             return false;
         }

@@ -41,7 +41,8 @@ final class InstallThemeDemoFormsAction
 
             $fields = $form['fields'] ?? [];
 
-            Form::query()->updateOrCreate(
+            // A form that is there already may be somebody's own by now: its fields, words and address for messages stay.
+            Form::query()->firstOrCreate(
                 ['site_id' => $siteId, 'handle' => Str::slug($handle)],
                 [
                     'name' => $name,

@@ -1,16 +1,13 @@
-@component('mail::message')
-    @php
-        use Capell\FormBuilder\Actions\BuildSubmissionPayloadEntriesAction;
+@component('capell-form-builder::mail.site-layout', ['siteName' => $siteName, 'siteUrl' => $siteUrl, 'siteLogo' => $siteLogo])
+# {{ __('capell-form-builder::message.notification_heading') }}
 
-        $entries = BuildSubmissionPayloadEntriesAction::run($submission);
-    @endphp
-    # {{ __('capell-form-builder::message.notification_heading') }}
+{{ new \Illuminate\Support\HtmlString(__('capell-form-builder::message.notification_intro', ['form' => $formName])) }}
 
-    {{ __('capell-form-builder::message.notification_intro', ['form' => $submission->form?->name ?? __('capell-form-builder::generic.form')]) }}
+@foreach ($entries as $entry)
+<strong>{{ $entry['label'] }}:</strong> {{ $entry['value'] }}
 
-    @foreach ($entries as $entry)
-        **{{ $entry['label'] }}:** {{ $entry['value'] }}
-    @endforeach
-
-    {{ __('capell-form-builder::message.notification_footer') }}
+@endforeach
+@component('mail::button', ['url' => $url])
+{{ __('capell-form-builder::message.notification_open') }}
+@endcomponent
 @endcomponent

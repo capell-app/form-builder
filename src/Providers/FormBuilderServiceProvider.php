@@ -10,12 +10,14 @@ use Capell\Admin\Data\MarketingStudioActionData;
 use Capell\Admin\Enums\MarketingStudioSectionEnum;
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Core\Actions\RegisterBlazeOptimizedViewsAction;
+use Capell\Core\Contracts\Capabilities\FormCatalogue;
 use Capell\Core\Contracts\Privacy\RetainsSiteRecords;
 use Capell\Core\Contracts\SiteSpec\SiteSpecApplier;
 use Capell\Core\Data\RenderableDefinitionData;
 use Capell\Core\Data\VendorAssetData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Site;
+use Capell\Core\Support\Capabilities\CapabilityRegistry;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
 use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\Core\Support\Privacy\PrivacySubjectRegistry;
@@ -40,6 +42,7 @@ use Capell\FormBuilder\Models\Form;
 use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Policies\FormPolicy;
 use Capell\FormBuilder\Policies\SubmissionPolicy;
+use Capell\FormBuilder\Support\Capabilities\SiteFormCatalogue;
 use Capell\FormBuilder\Support\Dashboard\FormBuilderDashboardContentCountContributor;
 use Capell\FormBuilder\Support\DnsFormBuilderWebhookHostResolver;
 use Capell\FormBuilder\Support\FormRequestContext;
@@ -144,6 +147,8 @@ final class FormBuilderServiceProvider extends AbstractPackageServiceProvider
                 DeleteSiteSubmissionsAction::run($site);
             }
         });
+        // Other packages list and offer this site's forms through Core's contract.
+        $this->app->make(CapabilityRegistry::class)->provide(FormCatalogue::class, SiteFormCatalogue::class);
         $this->app->tag([ApplyFormSiteSpecAction::class], SiteSpecApplier::TAG);
         Relation::morphMap([
             'form' => Form::class,

@@ -22,6 +22,8 @@ Keep a queue worker running when staff notifications or submitter autoresponders
 
 Form and Submission resources use separate generated permissions. Non-global administrators see only forms for assigned sites. Submission view, reply, and update access is also resolved per site, including site-team permission assignments. Global/super administrators bypass those site checks.
 
+From the start, an Editor and an Administrator can read, reply to and update the submissions of their own site. Give out changing forms, exporting and deletion yourself under **Roles**.
+
 ## Build and publish a form
 
 Open **Grow > Form builder > Forms**, select the Site, choose a unique Key for that site, and add fields in the required order. Available schema behaviour includes required and custom Laravel validation rules, conditional visibility, step keys, calculated values, file restrictions, a honeypot, and payment amounts/currency. Hidden conditional fields are not validated or stored.
@@ -69,7 +71,7 @@ Notification and autoresponder emails are recorded as pending in the same save a
 
 ## After saving your first form
 
-Use **Put this form on a page** from the saved form. It explains same-site placement, activation, draft preview, explicit publication and a public test enquiry. With Layout Builder installed, add a widget that uses the **Form Builder form** component and choose the form in its **Form** setting. The widget shows nothing on a site with no active form of that key. Without Layout Builder, give the developer the displayed handle and site so they can wire the public component first. **View submissions** appears only with submission-view permission. Keep **Store submissions** on when testing the inbox.
+Use **Put this form on a page** from the saved form. With Layout Builder installed, choose the page: the form goes straight after the words of the page, and visitors see it at once if the page is published. If other pages share the page's layout, the page gets its own copy first. The list holds only the pages whose layout you may change and that do not wait for approval. You can also add a **Form** widget in the Layout Builder and choose the form there. The widget shows nothing on a site with no active form of that key. Without Layout Builder, give the developer the displayed handle and site so they can wire the public component first. **View submissions** appears only with submission-view permission. Keep **Store submissions** on when testing the inbox.
 
 ---
 

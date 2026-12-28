@@ -12,6 +12,7 @@ use Capell\FormBuilder\Actions\MarkSubmissionReadAction;
 use Capell\FormBuilder\Actions\MarkSubmissionSpamAction;
 use Capell\FormBuilder\Actions\ReplyToSubmissionAction;
 use Capell\FormBuilder\Actions\ResolveSubmissionReplyAddressAction;
+use Capell\FormBuilder\Actions\ResolveSubmissionSenderNameAction;
 use Capell\FormBuilder\Actions\ResolveSubmissionUploadDownloadAction;
 use Capell\FormBuilder\Actions\SetSubmissionLegalHoldAction;
 use Capell\FormBuilder\Enums\SubmissionStatus;
@@ -46,7 +47,12 @@ final class SubmissionsTable
             ->description(fn (HasTable $livewire): ?string => ($livewire->getTableFilterState('hide_spam')['isActive'] ?? false)
                 ? (string) __('capell-form-builder::table.spam_hidden')
                 : null)
+            ->recordAction('view_payload')
             ->columns([
+                TextColumn::make('sender')
+                    ->label(__('capell-form-builder::table.sender'))
+                    ->state(fn (Submission $record): string => ResolveSubmissionSenderNameAction::run($record) ?? '—')
+                    ->limit(60),
                 TextColumn::make('form.name')
                     ->label(__('capell-form-builder::table.form'))
                     ->sortable(),

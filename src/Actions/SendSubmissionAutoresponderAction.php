@@ -46,6 +46,7 @@ class SendSubmissionAutoresponderAction
             Mail::to($recipient)->queue(new FormSubmissionAutoresponderMail(
                 subjectLine: $subject,
                 messageBody: $body,
+                site: $submission->site,
             ));
         } catch (Throwable $throwable) {
             Log::warning('Failed to queue form submission autoresponder.', [

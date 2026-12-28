@@ -43,3 +43,17 @@ it('idempotently installs theme demo form blueprints for a site', function (): v
         ->and($field?->type)->toBe(FormFieldType::Email)
         ->and($field?->required)->toBeTrue();
 });
+
+it('leaves a form that somebody edited since as it is', function (): void {
+    $site = Site::factory()->withTranslations()->create();
+    $payload = json_encode([['handle' => 'studio-enquiry', 'name' => 'Studio enquiry', 'fields' => [['name' => 'email', 'label' => 'Email', 'type' => 'email']]]], JSON_THROW_ON_ERROR);
+
+    InstallThemeDemoFormsAction::run($site->getKey(), $payload);
+    $form = Form::query()->whereBelongsTo($site)->sole();
+    $form->update(['name' => 'Our own form', 'description' => 'Our own words', 'is_active' => false]);
+    $before = $form->refresh()->getAttributes();
+
+    InstallThemeDemoFormsAction::run($site->getKey(), $payload);
+
+    expect(Form::query()->whereBelongsTo($site)->sole()->getAttributes())->toBe($before);
+});

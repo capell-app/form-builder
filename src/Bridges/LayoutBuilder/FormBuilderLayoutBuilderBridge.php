@@ -17,6 +17,7 @@ use Capell\FormBuilder\Models\Form;
 use Capell\LayoutBuilder\Contracts\PublicLayoutWidgetAvailability;
 use Capell\LayoutBuilder\Enums\ComponentTypeEnum as LayoutBuilderComponentTypeEnum;
 use Capell\LayoutBuilder\Enums\ConfiguratorTypeEnum as LayoutBuilderConfiguratorTypeEnum;
+use Capell\LayoutBuilder\Support\Widgets\WidgetPickerCopyRegistry;
 use Illuminate\Contracts\Foundation\Application;
 
 /** Registers the form widget with Layout Builder when Layout Builder is available and installed. */
@@ -38,6 +39,13 @@ final class FormBuilderLayoutBuilderBridge
             LayoutBuilderComponentTypeEnum::Widget->name,
             ['FormBuilderForm' => LivewireComponentEnum::LayoutWidget->value],
         );
+
+        $describe = static fn (WidgetPickerCopyRegistry $registry): null => $registry->registerLines(LivewireComponentEnum::LayoutWidget->value, static fn (string $field): mixed => trans('capell-form-builder::widget_picker.form.' . $field), 'heroicon-o-clipboard-document-list');
+        $app->afterResolving(WidgetPickerCopyRegistry::class, $describe);
+
+        if ($app->resolved(WidgetPickerCopyRegistry::class)) {
+            $describe($app->make(WidgetPickerCopyRegistry::class));
+        }
 
         CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::configurator(
             class: FormBuilderFormWidgetConfigurator::class,

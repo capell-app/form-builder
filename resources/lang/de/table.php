@@ -36,6 +36,7 @@ return [
     'reply_message' => 'Nachricht',
     'reply_subject' => 'Betreff',
     'reply_to' => 'Antworten an',
+    'sender' => 'Von',
     'site' => 'Website',
     'status' => 'Status',
     'submissions_empty' => 'Noch keine Formulareinsendungen',

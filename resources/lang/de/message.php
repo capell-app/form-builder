@@ -10,9 +10,9 @@ return [
     'form_unavailable' => 'Online-Anfragen sind vorübergehend nicht verfügbar.',
     'export_form_not_found' => 'Das ausgewählte Formular wurde nicht gefunden.',
     'export_written' => 'CSV-Datei der Formulareinsendungen nach :path geschrieben.',
-    'notification_footer' => 'Öffnen Sie die Einsendung in Capell, um sie zu prüfen oder zu beantworten.',
     'notification_heading' => 'Neue Formulareinsendung',
     'notification_intro' => 'Für :form wurde eine neue Einsendung empfangen.',
+    'notification_open' => 'Einsendung öffnen',
     'notification_subject' => 'Neue Einsendung: :form',
     'reply_recipient' => 'Diese Antwort wird an :email gesendet.',
     'reply_recipient_missing' => 'Diese Einsendung enthält keine gültige E-Mail-Adresse, an die geantwortet werden kann.',
@@ -26,4 +26,5 @@ return [
     'submission_deleted' => 'Einsendung gelöscht.',
     'status_updated' => 'Status der Einsendung aktualisiert.',
     'too_many_submissions' => 'Zu viele Einsendungen. Bitte warten Sie einen Moment und versuchen Sie es erneut.',
+    'link_refused' => 'Dieser Link ist ungültig oder abgelaufen.',
 ];

@@ -46,6 +46,7 @@ Form Builder is an **Available** Capell package in the **Capell Engagement & CRM
 ### Filament classes
 
 - `FormBuilderCluster`
+- `PutFormOnPageAction`
 - `FormResource`
 - `CreateForm`
 - `EditForm`
@@ -131,6 +132,7 @@ Form Builder is an **Available** Capell package in the **Capell Engagement & CRM
 - `ResolveFormWidgetPlacementAction`
 - `ResolveSafeSuccessRedirectUrlAction`
 - `ResolveSubmissionReplyAddressAction`
+- `ResolveSubmissionSenderNameAction`
 - `ResolveSubmissionUploadDownloadAction`
 - `ResolveVisibleFormFieldsAction`
 - `SeedFormBuilderScreenshotFixtureAction`
@@ -212,6 +214,7 @@ Form Builder is an **Available** Capell package in the **Capell Engagement & CRM
 - `frontend-component: Capell\FormBuilder\Manifest\FormElementComponentContribution`
 - `model: Capell\FormBuilder\Manifest\FormModelContribution`
 - `model: Capell\FormBuilder\Manifest\SubmissionModelContribution`
+- `permission: Capell\FormBuilder\Manifest\FormBuilderPermissionsContribution`
 - `route: Capell\FormBuilder\Manifest\FormBuilderPaymentRoutesContribution`
 - `scheduled-job: Capell\FormBuilder\Manifest\FormBuilderDeliveryRecoveryScheduleContribution`
 - `scheduled-job: Capell\FormBuilder\Manifest\FormBuilderPruneScheduleContribution`
@@ -226,6 +229,7 @@ Form Builder is an **Available** Capell package in the **Capell Engagement & CRM
 - `packages/form-builder/resources/views/filament/submissions/payload.blade.php`
 - `packages/form-builder/resources/views/livewire/form-element.blade.php`
 - `packages/form-builder/resources/views/livewire/form.blade.php`
+- `packages/form-builder/resources/views/mail/site-layout.blade.php`
 - `packages/form-builder/resources/views/mail/submission-autoresponder.blade.php`
 - `packages/form-builder/resources/views/mail/submission-notification.blade.php`
 - `packages/form-builder/resources/views/mail/submission-reply.blade.php`

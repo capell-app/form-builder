@@ -36,6 +36,7 @@ return [
             'condition_value' => 'Value',
             'default_value' => 'Default value',
             'description' => 'Description',
+            'description_help' => 'Visitors read this above the form.',
             'field_key' => 'Key',
             'field_key_help' => 'Must be unique across the form. Changing a key does not rename answers in existing submissions, so update integrations.',
             'field_label' => 'Label',

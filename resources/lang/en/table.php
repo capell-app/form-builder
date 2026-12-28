@@ -36,6 +36,7 @@ return [
     'reply_message' => 'Message',
     'reply_subject' => 'Subject',
     'reply_to' => 'Reply to',
+    'sender' => 'From',
     'site' => 'Site',
     'status' => 'Status',
     'submissions_empty' => 'No form submissions yet',

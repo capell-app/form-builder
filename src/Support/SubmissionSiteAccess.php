@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Capell\FormBuilder\Support;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
+use Capell\Core\Enums\Install\InstallMode;
+use Capell\Core\Models\Site;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -161,10 +165,12 @@ final class SubmissionSiteAccess
             return $cache[$cacheKey]->values();
         }
 
-        $siteIds = self::rolePermissionSiteIds($actor, $permissionNames)
-            ->merge(self::directPermissionSiteIds($actor, $permissionNames))
-            ->unique()
-            ->values();
+        $siteIds = InstallMode::isEmbedded()
+            ? self::capellRoleSiteIds($actor, $permissionNames)
+            : self::rolePermissionSiteIds($actor, $permissionNames)
+                ->merge(self::directPermissionSiteIds($actor, $permissionNames))
+                ->unique()
+                ->values();
 
         $cache[$cacheKey] = $siteIds;
         request()->attributes->set(self::PERMITTED_SITE_IDS_CACHE_KEY, $cache);
@@ -209,6 +215,23 @@ final class SubmissionSiteAccess
             implode(',', $permissionNames->sort()->values()->all()),
             hash('sha256', json_encode($tables, JSON_THROW_ON_ERROR)),
         ]);
+    }
+
+    /**
+     * In an application's own panel only Capell's roles count, each on the site it was given for.
+     *
+     * @param  Collection<int, string>  $permissionNames
+     * @return Collection<int, positive-int>
+     */
+    private static function capellRoleSiteIds(Authenticatable $actor, Collection $permissionNames): Collection
+    {
+        return Site::query()->withoutGlobalScopes()
+            ->whereKey(resolve(UserAccess::class)->assignedSiteIds($actor, acrossAllSites: true)->all())
+            ->get()
+            ->filter(static fn (Site $site): bool => $permissionNames
+                ->contains(static fn (string $permission): bool => CapellAbility::allowsOnSite($actor, $permission, $site)))
+            ->map(static fn (Site $site): int => max(1, $site->id))
+            ->values();
     }
 
     /**

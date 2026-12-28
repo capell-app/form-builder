@@ -7,6 +7,7 @@ namespace Capell\FormBuilder\Models;
 use Capell\Core\Concerns\HasCapellTable;
 use Capell\Core\Models\Site;
 use Capell\FormBuilder\Actions\DeleteFormSubmissionsAction;
+use Capell\FormBuilder\Casts\FormSchemaCast;
 use Capell\FormBuilder\Data\FormFieldData;
 use Capell\FormBuilder\Data\FormSettingsData;
 use Capell\FormBuilder\Database\Factories\FormFactory;
@@ -89,7 +90,7 @@ class Form extends Model
     protected function casts(): array
     {
         return [
-            'schema' => DataCollection::class . ':' . FormFieldData::class,
+            'schema' => FormSchemaCast::class,
             'settings' => FormSettingsData::class,
             'is_active' => 'boolean',
         ];

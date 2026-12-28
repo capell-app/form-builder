@@ -12,7 +12,7 @@ From the inbox you reply to each enquiry by email, and archive it once it's deal
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/form-builder).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.95`, `capell-app/core ^1.0.95`, `capell-app/frontend ^1.0`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.31`.
 - **Install:** `composer require capell-app/form-builder`.
 
 ## Quick Start
@@ -33,7 +33,7 @@ Typed field data and Actions handle visibility, validation, calculations, spam s
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.95`, `capell-app/core ^1.0.95`, `capell-app/frontend ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.31`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/payments.php` before exposing routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:form-builder:prune (daily; package registered)`, `capell:form-builder:recover-deliveries (everyFiveMinutes; package registered)`.
@@ -58,7 +58,7 @@ Typed field data and Actions handle visibility, validation, calculations, spam s
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
 - Admin navigation: declares `admin-resource: FormResourceContribution`, `admin-resource: SubmissionResourceContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: `configurator: FormBuilderWidgetConfiguratorContribution`.
-- Permissions: `ViewAny:Form`, `View:Form`, `Create:Form`, `Update:Form`, `Delete:Form`, `DeleteAny:Form`, `Restore:Form`, `RestoreAny:Form`, `ForceDelete:Form`, `ForceDeleteAny:Form`, `Reorder:Form`, `ViewAny:Submission`, `View:Submission`, `Reply:Submission`, `Update:Submission`, `Delete:Submission`, `DeleteAny:Submission`, `Export:Submission`; access also governed by package policies: `FormPolicy`, `SubmissionPolicy`.
+- Permissions: `ViewAny:Form`, `View:Form`, `Create:Form`, `Update:Form`, `Delete:Form`, `DeleteAny:Form`, `Restore:Form`, `RestoreAny:Form`, `ForceDelete:Form`, `ForceDeleteAny:Form`, `Reorder:Form`, `ViewAny:Submission`, `View:Submission`, `Reply:Submission`, `Update:Submission`, `Delete:Submission`, `DeleteAny:Submission`, `Export:Submission`; permission contributions: `Capell\FormBuilder\Manifest\FormBuilderPermissionsContribution`; access also governed by package policies: `FormPolicy`, `SubmissionPolicy`.
 - Public routes: loads `routes/payments.php`; registers `FormBuilderPaymentRoutesContribution`.
 - Database changes: package migrations are declared.
 - Config: `config/capell-form-builder.php`.

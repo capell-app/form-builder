@@ -34,7 +34,14 @@
             "notes": "Capture after installing capell-app/form-builder in the isolated demo harness and seeding the data required for this use case.",
             "useCase": "An editor builds or adjusts a form schema, field types, validation, and notification settings.",
             "screenshotPath": "packages/form-builder/docs/screenshots/create-edit-form-schema-screen.png",
-            "darkScreenshotPath": "packages/form-builder/docs/screenshots/create-edit-form-schema-screen-dark.png"
+            "darkScreenshotPath": "packages/form-builder/docs/screenshots/create-edit-form-schema-screen-dark.png",
+            "interactions": [
+                {
+                    "type": "scrollIntoView",
+                    "selector": ".fi-fo-repeater-item",
+                    "block": "center"
+                }
+            ]
         },
         {
             "id": "submissions-index",
@@ -83,11 +90,15 @@
             "interactions": [
                 {
                     "type": "click",
-                    "selector": ".fi-ta-row:has-text(\"hannah@example.test\") :is(a, button):has-text(\"Submission details\")"
+                    "selector": ".fi-ta-row:has-text(\"Hannah Clarke\") .fi-dropdown-trigger button"
+                },
+                {
+                    "type": "click",
+                    "selector": ".fi-dropdown-panel :is(a, button):has-text(\"Submission details\"):visible"
                 },
                 {
                     "type": "waitFor",
-                    "selector": ".fi-modal-window:has-text(\"hannah@example.test\")"
+                    "selector": ".fi-modal-window:has-text(\"hannah@clarkeandco.example\")"
                 }
             ]
         },

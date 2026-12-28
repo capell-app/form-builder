@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Capell\FormBuilder\Filament\Resources\Forms\Pages;
 
-use Capell\FormBuilder\Actions\BuildFormPlacementAction;
 use Capell\FormBuilder\Actions\DeleteFormSubmissionsAction;
 use Capell\FormBuilder\Actions\ValidateFormFieldKeysAction;
 use Capell\FormBuilder\Actions\ValidateFormSchemaAuthoringAction;
 use Capell\FormBuilder\Exceptions\FormHasSubmissionsUnderLegalHoldException;
+use Capell\FormBuilder\Filament\Resources\Forms\Actions\PutFormOnPageAction;
 use Capell\FormBuilder\Filament\Resources\Forms\FormResource;
 use Capell\FormBuilder\Models\Form;
-use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Contracts\View\View;
 use Override;
 use Throwable;
 
@@ -36,19 +34,7 @@ final class EditForm extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('placement')
-                ->label(__('capell-form-builder::placement.title'))
-                ->visible(fn (): bool => $this->getRecord() instanceof Form && FormResource::canEdit($this->getRecord()))
-                ->modalContent(function (): View {
-                    $record = $this->getRecord();
-                    abort_unless($record instanceof Form, 404);
-
-                    return view('capell-form-builder::filament.form-placement', [
-                        'placement' => BuildFormPlacementAction::run($record),
-                    ]);
-                })
-                ->modalSubmitAction(false)
-                ->modalCancelActionLabel(__('capell-form-builder::placement.close')),
+            PutFormOnPageAction::make(),
             DeleteAction::make()
                 ->modalHeading(__('capell-form-builder::form.delete_modal.heading'))
                 ->modalDescription(__('capell-form-builder::form.delete_modal.description'))

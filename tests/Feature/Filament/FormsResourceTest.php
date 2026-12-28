@@ -27,6 +27,7 @@ use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
@@ -188,6 +189,19 @@ it('displays the translated form key helper on the authoring screen', function (
             return $field->getLabel() === __('capell-form-builder::form.admin.fields.handle')
                 && $helper instanceof Text
                 && $helper->getContent() === __('capell-form-builder::form.admin.fields.handle_help');
+        });
+});
+
+// Bug caught: visitors read the description above the form, and nothing in the editor said so, so staff wrote notes to themselves in it.
+it('says beside the description that visitors read it', function (): void {
+    livewire(CreateForm::class)
+        ->assertSuccessful()
+        ->assertSee('Visitors read this')
+        ->assertFormFieldExists('description', function (Textarea $field): bool {
+            $helper = $field->getChildSchema('below_content')?->getComponents()[0] ?? null;
+
+            return $helper instanceof Text
+                && $helper->getContent() === __('capell-form-builder::form.admin.fields.description_help');
         });
 });
 

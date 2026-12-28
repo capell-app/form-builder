@@ -40,7 +40,7 @@ final class SeedFormBuilderScreenshotFixtureAction
             ['site_id' => $siteId, 'handle' => 'project-enquiry'],
             [
                 'name' => 'Project enquiry',
-                'description' => 'Collects new project requests from the contact page.',
+                'description' => 'Tell us what you have in mind. We reply within one working day.',
                 'schema' => [
                     self::field('full_name', 'Full name', 'text', true),
                     self::field('email', 'Email address', 'email', true),
@@ -56,7 +56,7 @@ final class SeedFormBuilderScreenshotFixtureAction
             ['site_id' => $siteId, 'handle' => 'event-registration'],
             [
                 'name' => 'Event registration',
-                'description' => 'Registers attendees for the spring webinar.',
+                'description' => 'Book your place at the spring webinar. It is free.',
                 'schema' => [
                     self::field('full_name', 'Full name', 'text', true),
                     self::field('email', 'Work email', 'email', true),
@@ -71,7 +71,7 @@ final class SeedFormBuilderScreenshotFixtureAction
             ['site_id' => $siteId, 'handle' => 'product-feedback'],
             [
                 'name' => 'Product feedback',
-                'description' => 'Retired feedback survey kept for reporting.',
+                'description' => 'Two short questions. It takes a minute.',
                 'schema' => [
                     self::field('rating', 'How likely are you to recommend us?', 'number', true),
                     self::field('comments', 'Anything else?', 'textarea', false),
@@ -86,10 +86,10 @@ final class SeedFormBuilderScreenshotFixtureAction
         // re-run on a later day moves the same four rows forward.
         $anchor = CarbonImmutable::now('UTC')->startOfDay();
         $submissions = [
-            [$anchor->subDay()->setTime(9, 14), SubmissionStatus::New, ['full_name' => 'Hannah Clarke', 'email' => 'hannah@example.test', 'budget' => '5k-20k', 'message' => 'We need to migrate our marketing site before the summer campaign.']],
-            [$anchor->subDay()->setTime(11, 42), SubmissionStatus::New, ['full_name' => 'Omar Haddad', 'email' => 'omar@example.test', 'budget' => 'over-20k', 'message' => 'Looking for a multi-site rollout across three regions.']],
-            [$anchor->subDays(2)->setTime(16, 5), SubmissionStatus::Read, ['full_name' => 'Grace Liu', 'email' => 'grace@example.test', 'budget' => 'under-5k', 'message' => 'Could you help refresh our charity events pages?']],
-            [$anchor->subDays(3)->setTime(8, 30), SubmissionStatus::Archived, ['full_name' => 'Tom Barker', 'email' => 'tom@example.test', 'budget' => '5k-20k', 'message' => 'Following up on the proposal we discussed last month.']],
+            [$anchor->subDay()->setTime(9, 14), SubmissionStatus::New, ['full_name' => 'Hannah Clarke', 'email' => 'hannah@clarkeandco.example', 'budget' => '5k-20k', 'message' => 'We need to migrate our marketing site before the summer campaign.']],
+            [$anchor->subDay()->setTime(11, 42), SubmissionStatus::New, ['full_name' => 'Omar Haddad', 'email' => 'omar@haddad.example', 'budget' => 'over-20k', 'message' => 'Looking for a multi-site rollout across three regions.']],
+            [$anchor->subDays(2)->setTime(16, 5), SubmissionStatus::Read, ['full_name' => 'Grace Liu', 'email' => 'grace@openhands.example', 'budget' => 'under-5k', 'message' => 'Could you help refresh our charity events pages?']],
+            [$anchor->subDays(3)->setTime(8, 30), SubmissionStatus::Archived, ['full_name' => 'Tom Barker', 'email' => 'tom@barkerbuilds.example', 'budget' => '5k-20k', 'message' => 'Following up on the proposal we discussed last month.']],
         ];
 
         $existing = Submission::query()

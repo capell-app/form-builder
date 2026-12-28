@@ -49,6 +49,10 @@ class FormElementComponent extends Component implements RegistersExtensionFronte
     #[Locked]
     public bool $hideWhenUnavailable = false;
 
+    /** Placed straight in a page layout, with nothing round it that keeps it clear of the edge of the screen. */
+    #[Locked]
+    public bool $standsAlone = false;
+
     #[Locked]
     public bool $loadAttempted = false;
 
@@ -73,6 +77,7 @@ class FormElementComponent extends Component implements RegistersExtensionFronte
         if ($widgetReference !== '') {
             // Mounted by Layout Builder: the form comes from the widget's settings.
             $this->hideWhenUnavailable = true;
+            $this->standsAlone = true;
             $placement = ResolveFormWidgetPlacementAction::run($widgetReference);
 
             if ($placement instanceof FormWidgetPlacementData) {

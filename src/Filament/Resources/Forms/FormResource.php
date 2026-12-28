@@ -102,6 +102,7 @@ final class FormResource extends Resource implements DeclaresListKit
                             ->default(true),
                         Textarea::make('description')
                             ->label(__('capell-form-builder::form.admin.fields.description'))
+                            ->helperText(__('capell-form-builder::form.admin.fields.description_help'))
                             ->rows(3)
                             ->columnSpanFull(),
                     ])

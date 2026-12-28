@@ -39,7 +39,18 @@
         "admin": [],
         "frontend": []
     },
+    "capabilityContracts": {
+        "provides": {
+            "form-catalogue": 1
+        }
+    },
     "contributes": [
+        {
+            "type": "permission",
+            "class": "Capell\\FormBuilder\\Manifest\\FormBuilderPermissionsContribution",
+            "permissions": [],
+            "resolver": "permissions"
+        },
         {
             "type": "admin-resource",
             "label": "Forms",

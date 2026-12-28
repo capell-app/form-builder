@@ -36,6 +36,7 @@ return [
             'condition_value' => 'Wert',
             'default_value' => 'Standardwert',
             'description' => 'Beschreibung',
+            'description_help' => 'Besucher lesen das über dem Formular.',
             'field_key' => 'Schlüssel',
             'field_key_help' => 'Muss im gesamten Formular eindeutig sein, einschließlich Schritten und bedingten Feldern. Das Ändern eines Schlüssels benennt Antworten in bestehenden Einsendungen nicht um; aktualisieren Sie Integrationen und Bedingungen bewusst.',
             'field_label' => 'Bezeichnung',

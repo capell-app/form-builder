@@ -27,13 +27,17 @@ class FormElementComponent extends Component implements RegistersExtensionFronte
 {
     private const string PackageName = 'capell-app/form-builder';
 
+    /** Set by the server only: the form on the page is the form that is sent. */
+    #[Locked]
     public string $formReference = '';
 
+    #[Locked]
     public string $formHandle = '';
 
     #[Locked]
     public string $siteReference = '';
 
+    #[Locked]
     public string $instanceId = '';
 
     public string $fallbackMessage = '';
@@ -52,6 +56,14 @@ class FormElementComponent extends Component implements RegistersExtensionFronte
     /** Placed straight in a page layout, with nothing round it that keeps it clear of the edge of the screen. */
     #[Locked]
     public bool $standsAlone = false;
+
+    /** The page says its own heading above the form, so the form does not say its name below it. */
+    #[Locked]
+    public bool $withoutName = false;
+
+    /** The same for the words under the heading. */
+    #[Locked]
+    public bool $withoutDescription = false;
 
     #[Locked]
     public bool $loadAttempted = false;
@@ -85,6 +97,9 @@ class FormElementComponent extends Component implements RegistersExtensionFronte
                 $this->instanceId = $placement->instanceId;
             }
         }
+
+        $this->withoutName = ($widgetData['without_name'] ?? false) === true;
+        $this->withoutDescription = ($widgetData['without_description'] ?? false) === true;
         $this->fallbackMessage = $this->stringValue($widgetData, 'fallback_message');
         $this->fallbackLabel = $this->stringValue($widgetData, 'fallback_label');
         $this->fallbackUrl = PublicUrlSanitizer::sanitize($widgetData['fallback_url'] ?? null);

@@ -26,6 +26,7 @@ use Capell\FormBuilder\Models\Form;
 use Capell\FormBuilder\Models\Submission;
 use Capell\FormBuilder\Rules\ValidCalculationExpression;
 use Capell\FormBuilder\Support\CalculationExpression;
+use Capell\FormBuilder\Support\UploadSizeLimit;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -54,6 +55,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Number;
+use Illuminate\Validation\Rules\Unique;
 use Override;
 
 final class FormResource extends Resource implements DeclaresListKit
@@ -96,7 +99,8 @@ final class FormResource extends Resource implements DeclaresListKit
                             ->helperText(__('capell-form-builder::form.admin.fields.handle_help'))
                             ->required()
                             ->alphaDash()
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->unique(modifyRuleUsing: static fn (Unique $rule, Get $get): Unique => $rule->where('site_id', is_numeric($get('site_id')) ? (int) $get('site_id') : null)),
                         Toggle::make('is_active')
                             ->label(__('capell-form-builder::form.admin.fields.is_active'))
                             ->default(true),
@@ -506,6 +510,10 @@ final class FormResource extends Resource implements DeclaresListKit
                 ->visible(fn (Get $get): bool => $get('type') === FormFieldType::File),
             TextInput::make('max_file_size_kilobytes')
                 ->label(__('capell-form-builder::form.admin.fields.max_file_size_kilobytes'))
+                ->helperText(fn (): string => (string) __('capell-form-builder::form.admin.fields.max_file_size_kilobytes_help', [
+                    'max' => (string) UploadSizeLimit::kilobytes(),
+                    'size' => (string) Number::fileSize(UploadSizeLimit::kilobytes() * 1024),
+                ]))
                 ->numeric()
                 ->minValue(1)
                 ->visible(fn (Get $get): bool => $get('type') === FormFieldType::File),

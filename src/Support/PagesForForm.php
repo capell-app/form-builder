@@ -11,6 +11,8 @@ use Capell\Core\Support\Publishing\PageReviewGuard;
 use Capell\FormBuilder\Models\Form;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -27,18 +29,19 @@ final class PagesForForm
     {
         $options = [];
 
-        $pages = Page::query()
-            ->where('site_id', $form->site_id)
+        $pages = self::pages($form)
             ->whereNotNull('layout_id')
             ->when($search !== '', static fn ($query) => $query->whereLike('name', '%' . $search . '%'))
-            ->with(['layout', 'blueprint', 'site', 'pageUrl'])
+            ->with(['blueprint', 'site', 'pageUrl'])
             ->orderBy('name')
             ->orderBy('id')
             ->limit(self::ROWS_READ)
             ->get();
 
+        $answers = [];
+
         foreach ($pages as $page) {
-            if (self::canTakeForm($page)) {
+            if (self::canTakeForm($page, $answers)) {
                 $options[$page->id] = self::label($page);
             }
         }
@@ -48,7 +51,7 @@ final class PagesForForm
 
     public static function find(Form $form, int $pageId): ?Page
     {
-        $page = Page::query()->where('site_id', $form->site_id)->find($pageId);
+        $page = self::pages($form)->find($pageId);
 
         return $page instanceof Page && self::canTakeForm($page) ? $page : null;
     }
@@ -62,7 +65,21 @@ final class PagesForForm
         return $address === null ? $page->name : $page->name . ' (' . (is_string($path) ? $path : '/') . ')';
     }
 
-    private static function canTakeForm(Page $page): bool
+    /** @return Builder<Page> */
+    private static function pages(Form $form): Builder
+    {
+        return Page::query()->where('site_id', $form->site_id)->with(['layout' => static function (Relation $layout): void {
+            $layout->withCount('pages');
+        }]);
+    }
+
+    /**
+     * Pages of one site and type that visitors see alike have the same rights, and so have the copies made for one site, so
+     * a list asks once for all of them. The page that is chosen in the end is asked about itself.
+     *
+     * @param  array<string, bool>  $answers  what this list has asked so far
+     */
+    private static function canTakeForm(Page $page, array &$answers = []): bool
     {
         $actor = Filament::auth()->user();
         $layout = $page->layout;
@@ -71,21 +88,25 @@ final class PagesForForm
             return false;
         }
 
+        if (data_get($layout->admin, 'disable_layout_builder') === true) {
+            return false;
+        }
+
         $gate = Gate::forUser($actor);
+        // A layout that other pages use is copied first, and the copy is a new layout of this page's site.
+        $isCopied = $layout->default || $layout->getAttribute('pages_count') > 1;
+        $copiesShared = $isCopied && $layout->site_id === null;
+        $visitorsSeeIt = PageReviewGuard::requiresReview(null, $page, includingStagedCopies: true);
 
-        return data_get($layout->admin, 'disable_layout_builder') !== true
-            && $gate->allows('editLayout', $page)
-            && $gate->allows('editLayout', $layout)
-            && ! PageReviewGuard::requiresReview($actor, $page, includingStagedCopies: true)
-            // A layout that other pages use is copied first, and a copy is a new layout.
-            && ($gate->allows('create', Layout::class) || ! self::isShared($layout, $page));
-    }
+        $pageQuestion = implode('|', ['page', $page->site_id, $page->blueprint_id, $visitorsSeeIt ? 'seen' : 'unseen']);
+        $layoutQuestion = match (true) {
+            $copiesShared => 'layout of site ' . $page->site_id,
+            $layout->site_id !== null => 'layout of site ' . $layout->site_id,
+            default => 'layout ' . $layout->id,
+        };
 
-    private static function isShared(Layout $layout, Page $page): bool
-    {
-        return $layout->default || Page::query()
-            ->where('layout_id', $layout->getKey())
-            ->whereKeyNot($page->getKey())
-            ->exists();
+        return ($answers[$pageQuestion] ??= $gate->allows('editLayout', $page) && ! PageReviewGuard::requiresReview($actor, $page, includingStagedCopies: true))
+            && ($answers[$layoutQuestion] ??= $gate->allows('editLayout', $copiesShared ? $layout->replicateQuietly()->forceFill(['site_id' => $page->site_id]) : $layout))
+            && (! $isCopied || ($answers['new layout'] ??= $gate->allows('create', Layout::class)));
     }
 }

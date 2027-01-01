@@ -143,9 +143,9 @@ it('builds rules only for fields visible under conditional logic', function (): 
     ]);
 
     expect(BuildFormValidationRulesAction::run($form, ['interest' => 'sales']))->toBe([
-        'interest' => ['required', 'string', 'in:sales,support', 'max:255'],
+        'interest' => ['required', 'string', 'in:"sales","support"', 'max:255'],
     ])->and(BuildFormValidationRulesAction::run($form, ['interest' => 'support']))->toBe([
-        'interest' => ['required', 'string', 'in:sales,support', 'max:255'],
+        'interest' => ['required', 'string', 'in:"sales","support"', 'max:255'],
         'support_message' => ['required', 'string', 'max:10000'],
     ]);
 });
@@ -190,3 +190,19 @@ it('builds validation rules for numeric file payment and calculation fields', fu
         'total' => ['required', 'numeric'],
     ]);
 });
+
+it('allows a file no larger than the website takes', function (?array $websiteRules, ?int $chosen, string $rule): void {
+    config()->set('livewire.temporary_file_upload.rules', $websiteRules);
+    $form = Form::factory()->make([
+        'schema' => [['key' => 'plan', 'label' => 'Plan', 'type' => 'file', 'required' => false, 'max_file_size_kilobytes' => $chosen]],
+    ]);
+
+    expect(BuildFormValidationRulesAction::run($form)['plan'])->toContain($rule);
+})->with([
+    'more than the website takes' => [null, 20000, 'max:12288'],
+    'less than the website takes' => [null, 500, 'max:500'],
+    'nothing chosen' => [null, null, 'max:10240'],
+    'nothing chosen, and the website takes little' => [['file', 'max:2048'], null, 'max:2048'],
+    'the website takes more' => [['required', 'file', 'max:40960'], 20000, 'max:20000'],
+    'the website has no limit of its own' => [['file'], 90000, 'max:51200'],
+]);

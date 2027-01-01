@@ -46,6 +46,7 @@ return [
             'help_text' => 'Help text',
             'is_active' => 'Active',
             'max_file_size_kilobytes' => 'Maximum file size (KB)',
+            'max_file_size_kilobytes_help' => 'This website takes files of up to :max KB (:size). A higher number counts as :max.',
             'name' => 'Name',
             'notification_email' => 'Notification email',
             'notification_email_help' => 'Who is emailed when a submission arrives. Separate several recipients with commas. Spam is never emailed.',

@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
+                    "Providers/FormBuilderServiceProvider.php": "98d8db765557c038ba40bab591d3c9d95c609c212641a0794742876c95c2876a",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": null
@@ -95,8 +95,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -109,7 +107,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -121,8 +118,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -139,7 +134,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -676,6 +670,7 @@
                                         }
                                     }
                                 ],
+                                "source": "chosen",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -686,6 +681,9 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell-form-builder::widget.form": []
                         }
                     }
                 },
@@ -870,8 +868,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -884,7 +880,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -896,8 +891,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -914,7 +907,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -956,9 +948,9 @@
         "retention-disabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
+                    "Providers/FormBuilderServiceProvider.php": "98d8db765557c038ba40bab591d3c9d95c609c212641a0794742876c95c2876a",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/form-builder-retention-disabled.php"
@@ -1046,8 +1038,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -1060,7 +1050,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -1071,8 +1060,6 @@
                     }
                 },
                 "config-keys": [
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.spam_protection",
                     "capell-form-builder.spam_protection.enabled",
@@ -1087,7 +1074,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -1624,6 +1610,7 @@
                                         }
                                     }
                                 ],
+                                "source": "chosen",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -1634,6 +1621,9 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell-form-builder::widget.form": []
                         }
                     }
                 },
@@ -1811,8 +1801,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -1825,7 +1813,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -1836,8 +1823,6 @@
                     }
                 },
                 "config-keys": [
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.spam_protection",
                     "capell-form-builder.spam_protection.enabled",
@@ -1852,7 +1837,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -1894,9 +1878,9 @@
         "privacy-enabled": {
             "source": {
                 "ref": "HEAD",
-                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
+                    "Providers/FormBuilderServiceProvider.php": "98d8db765557c038ba40bab591d3c9d95c609c212641a0794742876c95c2876a",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/privacy-enabled.php"
@@ -1984,8 +1968,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -1998,7 +1980,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -2010,8 +1991,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -2028,7 +2007,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -2565,6 +2543,7 @@
                                         }
                                     }
                                 ],
+                                "source": "chosen",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -2575,6 +2554,9 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell-form-builder::widget.form": []
                         }
                     }
                 },
@@ -2759,8 +2741,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -2773,7 +2753,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -2785,8 +2764,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -2803,7 +2780,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -2845,9 +2821,9 @@
         "companions-absent": {
             "source": {
                 "ref": "HEAD",
-                "commit": "7b1befc6eccd581264bdd37be15e240a40d2f4f8",
+                "commit": "13a962f7a6c0e0be266f4b603c93f171c05a8bf1",
                 "providers": {
-                    "Providers/FormBuilderServiceProvider.php": "415977975d59cc6d6b79a3dbe19b376950bd5f3c4c303fa14630fa29ddeb8e66",
+                    "Providers/FormBuilderServiceProvider.php": "98d8db765557c038ba40bab591d3c9d95c609c212641a0794742876c95c2876a",
                     "Providers/MigrationMetadataServiceProvider.php": "b7aa37fceb0646ec459c84f625b5ea88cd33156d1bade6cb9f40aa37c9a6e7dc"
                 },
                 "configure": "tests/Support/Fixtures/InstalledRuntime/companions-absent.php"
@@ -2935,8 +2911,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -2949,7 +2923,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -2961,8 +2934,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -2979,7 +2950,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",
@@ -3516,6 +3486,7 @@
                                         }
                                     }
                                 ],
+                                "source": "chosen",
                                 "words": [
                                     "<package:layout-builder>/src/Support/Widgets/WidgetPickerCopyRegistry.php",
                                     "static Capell\\LayoutBuilder\\Support\\Widgets\\WidgetPickerCopyRegistry():string",
@@ -3526,6 +3497,9 @@
                                     }
                                 ]
                             }
+                        },
+                        "drawn": {
+                            "capell-form-builder::widget.form": []
                         }
                     }
                 },
@@ -3710,8 +3684,6 @@
                 },
                 "config-defaults": {
                     "capell-form-builder.php": {
-                        "collect_ip_address": true,
-                        "collect_user_agent": true,
                         "retention.days": 365,
                         "retention.schedule_enabled": true,
                         "spam_protection.enabled": false,
@@ -3724,7 +3696,6 @@
                         "spam_scoring.enabled": true,
                         "spam_scoring.max_links": 5,
                         "spam_scoring.spam_threshold": 75,
-                        "store_submissions": true,
                         "throttle.decay_seconds": 60,
                         "throttle.max_attempts": 12,
                         "uploads.directory": "<path>",
@@ -3736,8 +3707,6 @@
                 },
                 "config-keys": [
                     "capell-form-builder",
-                    "capell-form-builder.collect_ip_address",
-                    "capell-form-builder.collect_user_agent",
                     "capell-form-builder.retention",
                     "capell-form-builder.retention.days",
                     "capell-form-builder.retention.schedule_enabled",
@@ -3754,7 +3723,6 @@
                     "capell-form-builder.spam_scoring.enabled",
                     "capell-form-builder.spam_scoring.max_links",
                     "capell-form-builder.spam_scoring.spam_threshold",
-                    "capell-form-builder.store_submissions",
                     "capell-form-builder.throttle",
                     "capell-form-builder.throttle.decay_seconds",
                     "capell-form-builder.throttle.max_attempts",

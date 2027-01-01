@@ -27,6 +27,7 @@ return [
     'hide_spam' => 'Hide spam',
     'spam_hidden' => 'Spam is hidden. Switch off Hide spam in the filters to see it.',
     'file_reference' => ':name (:size)',
+    'file_not_kept' => ':name (file not kept, because the message looked like spam)',
     'form' => 'Form',
     'mark_read' => 'Mark read',
     'mark_spam' => 'Mark spam',

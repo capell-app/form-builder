@@ -182,6 +182,7 @@ describe('form-builder capell.json manifest', function (): void {
         }
 
         expect($screenshotPaths)->toBe([
+            'docs/screenshots/form-builder-close-up.webp',
             'docs/assets/marketplace/extension-card.jpg',
             'docs/screenshots/create-edit-form-schema-screen.png',
             'docs/screenshots/submissions-index.png',

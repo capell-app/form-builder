@@ -45,6 +45,7 @@ final class SubmissionsTable
             ->defaultSort('submitted_at', 'desc')
             ->emptyStateHeading(__('capell-form-builder::table.submissions_empty'))
             ->description(fn (HasTable $livewire): ?string => ($livewire->getTableFilterState('hide_spam')['isActive'] ?? false)
+                && ($livewire->getTableFilterState('status')['value'] ?? null) !== SubmissionStatus::Spam->value
                 ? (string) __('capell-form-builder::table.spam_hidden')
                 : null)
             ->recordAction('view_payload')
@@ -88,7 +89,10 @@ final class SubmissionsTable
                     ->label(__('capell-form-builder::table.hide_spam'))
                     ->toggle()
                     ->default()
-                    ->query(fn (Builder $query): Builder => $query->where('status', '!=', SubmissionStatus::Spam->value)),
+                    // Whoever asks for spam in the filter below sees it.
+                    ->query(fn (Builder $query, HasTable $livewire): Builder => ($livewire->getTableFilterState('status')['value'] ?? null) === SubmissionStatus::Spam->value
+                        ? $query
+                        : $query->where('status', '!=', SubmissionStatus::Spam->value)),
                 SelectFilter::make('status')
                     ->label(__('capell-form-builder::table.status'))
                     ->options(collect(SubmissionStatus::cases())

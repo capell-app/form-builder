@@ -329,6 +329,27 @@ it('redirects a newly created form into its placement handoff', function (): voi
     $creator->assertRedirect(FormResource::getUrl('edit', ['record' => $saved, 'action' => 'placement']));
 });
 
+it('says at the key when another form of the same site already has it', function (): void {
+    Repeater::fake();
+    $existing = Form::factory()->create(['handle' => 'contact']);
+    $elsewhere = Form::factory()->create(['handle' => 'elsewhere']);
+    $fields = ['name' => 'Second contact form', 'handle' => 'contact', 'schema' => [['key' => 'email', 'label' => 'Email', 'type' => 'email']]];
+
+    livewire(CreateForm::class)
+        ->fillForm(['site_id' => $existing->site_id, ...$fields])
+        ->call('create')
+        ->assertHasFormErrors(['handle' => 'unique']);
+
+    livewire(CreateForm::class)
+        ->fillForm(['site_id' => $elsewhere->site_id, ...$fields])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    livewire(EditForm::class, ['record' => $existing->getKey()])
+        ->call('save')
+        ->assertHasNoFormErrors();
+});
+
 it('still requires a complete condition when an editor deliberately adds one', function (): void {
     Repeater::fake();
     $existing = Form::factory()->create();

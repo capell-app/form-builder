@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FormBuilder\Filament\Resources\Forms\Pages;
 
+use Capell\Admin\Filament\Concerns\KeepsTypedWork;
 use Capell\FormBuilder\Actions\ValidateFormFieldKeysAction;
 use Capell\FormBuilder\Actions\ValidateFormSchemaAuthoringAction;
 use Capell\FormBuilder\Filament\Resources\Forms\FormResource;
@@ -13,6 +14,8 @@ use Override;
 
 final class CreateForm extends CreateRecord
 {
+    use KeepsTypedWork;
+
     protected static string $resource = FormResource::class;
 
     protected function beforeValidate(): void

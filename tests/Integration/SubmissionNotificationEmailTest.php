@@ -7,6 +7,8 @@ use Capell\FormBuilder\Filament\Resources\Submissions\Pages\ListSubmissions;
 use Capell\FormBuilder\Mail\FormSubmissionNotificationMail;
 use Capell\FormBuilder\Models\Submission;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
 uses(CreatesAdminUser::class);
@@ -57,9 +59,18 @@ it('sends an enquiry whose name and message use letters beyond plain English', f
 it('prints the name of the form as it was typed', function (string $name): void {
     $submission = Submission::factory()->create();
     $submission->form->update(['name' => $name]);
+
     $mail = new FormSubmissionNotificationMail($submission->refresh());
 
     // One pass of decoding is what a mail program does; a second would hide the codes from this test.
     expect(html_entity_decode($mail->render(), ENT_QUOTES | ENT_HTML5))->toContain('A new submission was received for ' . $name . '.');
     $mail->assertSeeInText('A new submission was received for ' . $name . '.');
 })->with(['Contact (UK)', "Rosa & Sons' drop-in", '*Large* [orders](https://evil.test)', '<b>Bookings</b>']);
+
+it('links the team to an address of this installation', function (): void {
+    $submission = Submission::factory()->create();
+    config()->set('app.url', 'https://tidewater.test');
+    URL::setRequest(Request::create('https://elsewhere.example/'));
+
+    expect(new FormSubmissionNotificationMail($submission)->content()->with['url'])->toStartWith('https://tidewater.test/');
+});

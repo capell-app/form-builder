@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\FormBuilder\Mail;
 
 use Capell\Admin\Support\AdminPanelEntrypoint;
+use Capell\Admin\Support\Auth\AccountLinkAddress;
 use Capell\FormBuilder\Actions\BuildSubmissionPayloadEntriesAction;
 use Capell\FormBuilder\Filament\Resources\Submissions\SubmissionResource;
 use Capell\FormBuilder\Models\Submission;
@@ -28,6 +29,7 @@ class FormSubmissionNotificationMail extends Mailable implements ShouldQueue
         public Submission $submission,
         public ?string $replyToAddress = null,
     ) {
+        $this->locale(SiteMail::locale($submission->site));
         $this->afterCommit();
         $this->through([new SuppressInactivePostmarkRecipientFailure]);
     }
@@ -56,10 +58,10 @@ class FormSubmissionNotificationMail extends Mailable implements ShouldQueue
                         'value' => EmailText::literal($entry['value']),
                     ])
                     ->all(),
-                'url' => SubmissionResource::getUrl('index', [
+                'url' => resolve(AccountLinkAddress::class)->trusted(SubmissionResource::getUrl('index', [
                     'tableAction' => 'view_payload',
                     'tableActionRecord' => $this->submission->getKey(),
-                ], panel: AdminPanelEntrypoint::panel()),
+                ], panel: AdminPanelEntrypoint::panel())),
             ],
         );
     }

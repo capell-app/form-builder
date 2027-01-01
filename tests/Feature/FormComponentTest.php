@@ -154,7 +154,7 @@ it('renders a scoped public agent tool for eligible single-step forms', function
     ])
         ->assertSee('data-capell-agent-tools', false)
         ->assertSee('form.submit.capell-form-contact-form', false)
-        ->assertSee('Submit this form with the following values?', false)
+        ->assertSee('Submit this form', false)
         ->assertSee('id="capell-form-contact-form"', false)
         ->assertSee('name="email"', false);
 });
@@ -473,6 +473,23 @@ it('renders a form element component from widget data for the current frontend s
     expect($contribution?->cacheable)->toBeFalse();
 });
 
+it('leaves out its name or its description where the page says its own', function (array $said, bool $name, bool $description): void {
+    $form = Form::factory()->create(['handle' => 'contact', 'name' => 'Contact form name', 'description' => 'Contact form words', 'schema' => [['key' => 'email', 'label' => 'Email', 'type' => FormFieldType::Email->value, 'required' => true]]]);
+    bindFormBuilderFrontendSite($form->site);
+
+    // Bug caught: a page with its own heading showed the name of the form below it as a second one.
+    $html = livewire(FormElementComponent::class, ['handle' => 'contact', 'widgetData' => $said])->call('loadForm')->html();
+
+    expect(str_contains($html, 'Contact form name'))->toBe($name)
+        ->and(str_contains($html, 'Contact form words'))->toBe($description)
+        ->and($html)->toContain('Email');
+})->with([
+    'the page says nothing' => [[], true, true],
+    'a heading' => [['without_name' => true], false, true],
+    'a text' => [['without_description' => true], true, false],
+    'both' => [['without_name' => true, 'without_description' => true], false, false],
+]);
+
 it('loads a deferred public form after the original frontend request state has gone', function (): void {
     $form = Form::factory()->create([
         'handle' => 'deferred-enquiry',
@@ -487,6 +504,12 @@ it('loads a deferred public form after the original frontend request state has g
     $component->call('loadForm')->assertSeeHtml('<form')->assertSee('Email');
 
     expect(static fn (): Testable => $component->set('siteReference', 'another-site'))
+        ->toThrow(CannotUpdateLockedPropertyException::class);
+
+    // The form on the page is the form that is sent.
+    expect(static fn (): Testable => $component->set('formHandle', '1'))
+        ->toThrow(CannotUpdateLockedPropertyException::class)
+        ->and(static fn (): Testable => $component->set('formReference', ''))
         ->toThrow(CannotUpdateLockedPropertyException::class);
 });
 
@@ -1060,6 +1083,34 @@ it('renders and validates only fields visible under conditional logic', function
         ]);
 });
 
+it('asks the server at once when a visitor answers a question that another field waits for', function (): void {
+    $form = Form::factory()->create([
+        'handle' => 'kitchen-quote',
+        'schema' => [
+            ['key' => 'room', 'label' => 'Room', 'type' => FormFieldType::Select->value, 'options' => ['kitchen' => 'Kitchen', 'bath' => 'Bathroom']],
+            ['key' => 'metres', 'label' => 'Metres', 'type' => FormFieldType::Number->value],
+            ['key' => 'town', 'label' => 'Town', 'type' => FormFieldType::Text->value],
+            [
+                'key' => 'worktop', 'label' => 'Worktop', 'type' => FormFieldType::Text->value,
+                'visibility_conditions' => [['field_key' => 'room', 'operator' => 'equals', 'value' => 'kitchen']],
+            ],
+            ['key' => 'total', 'label' => 'Total', 'type' => FormFieldType::Calculation->value, 'calculation_expression' => 'metres * 120'],
+        ],
+    ]);
+    bindFormBuilderFrontendSite($form->site);
+
+    // A browser sends an answer before the form is sent only where the field is bound live.
+    livewire(FormComponent::class, ['handle' => 'kitchen-quote'])
+        ->assertSeeHtml('wire:model.live="data.room"')
+        ->assertSeeHtml('wire:model.live.blur="data.metres"')
+        ->assertSeeHtml('wire:model="data.town"')
+        ->set('data.room', 'kitchen')
+        ->assertSee('Worktop')
+        ->set('data.metres', 3)
+        ->assertSet('data.total', 360)
+        ->assertSet('submitted', false);
+});
+
 it('honours public metadata collection settings', function (): void {
     Event::fake([FormSubmitted::class]);
 
@@ -1346,7 +1397,7 @@ it('renders dark contact step navigation without losing touch targets', function
     expect(explode(' ', $dom->element('//button[contains(@class, "capell-form__previous")]')->getAttribute('class')))->toContain('min-h-11', 'dark:border-white/20', 'dark:bg-transparent', 'dark:text-gray-100', 'dark:hover:bg-white/10');
 });
 
-it('lists an earlier step\'s error in the final summary, takes the visitor back to it and announces errors once', function (): void {
+it("lists an earlier step's error in the final summary, takes the visitor back to it and announces errors once", function (): void {
     $form = Form::factory()->create([
         'handle' => 'summary-steps',
         'schema' => [

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Capell\Core\Contracts\Security\ResolvesHostAddresses;
+use Capell\Core\Events\Capabilities\FormSubmissionReceived;
+use Capell\FormBuilder\Actions\BuildSubmissionPayloadEntriesAction;
 use Capell\FormBuilder\Actions\BuildSubmissionsCsvAction;
 use Capell\FormBuilder\Actions\CreateSubmissionAction;
 use Capell\FormBuilder\Actions\RedactSubmissionWebhookErrorMessageAction;
@@ -19,6 +21,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
@@ -202,6 +205,41 @@ it('stores valid submissions when notification queueing fails', function (): voi
         ->and(Submission::query()->whereKey($submission->getKey())->exists())->toBeTrue();
 });
 
+it('keeps the mail and the webhook of a saved enquiry when another package fails on it', function (): void {
+    Mail::fake();
+    Queue::fake();
+    Exceptions::fake();
+    Event::listen(FormSubmissionReceived::class, static function (): never {
+        throw new RuntimeException('Another package is broken');
+    });
+    $form = Form::factory()->create([
+        'settings' => ['store_submissions' => true, 'notification_email' => 'hello@capell.app'],
+        'schema' => [['key' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true]],
+    ]);
+
+    $submission = CreateSubmissionAction::run(form: $form, input: ['email' => 'ben@example.com'], meta: new SubmissionMetaData);
+
+    expect($submission->exists)->toBeTrue();
+    Mail::assertQueued(FormSubmissionNotificationMail::class);
+    Queue::assertPushed(DispatchSubmissionWebhookJob::class);
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'Another package is broken');
+});
+
+it('accepts an enquiry whose webhook is refused while it is being sent', function (): void {
+    config(['queue.default' => 'sync']);
+    Mail::fake();
+    Exceptions::fake();
+    Http::fake(['https://hooks.example.test/form' => Http::response([], 500)]);
+    $form = Form::factory()->create([
+        'settings' => ['store_submissions' => true, 'webhook_url' => 'https://hooks.example.test/form'],
+        'schema' => [['key' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true]],
+    ]);
+
+    $submission = CreateSubmissionAction::run(form: $form, input: ['email' => 'ben@example.com'], meta: new SubmissionMetaData);
+
+    expect($submission->exists)->toBeTrue();
+});
+
 it('does not send notifications for spam submissions when called directly', function (): void {
     Mail::fake();
 
@@ -224,6 +262,18 @@ it('does not send notifications for spam submissions when called directly', func
 
     Mail::assertNotQueued(FormSubmissionNotificationMail::class);
 });
+
+it('accepts a choice with a comma or a quotation mark in it', function (string $choice): void {
+    Mail::fake();
+    Queue::fake();
+    $form = Form::factory()->create([
+        'schema' => [['key' => 'place', 'label' => 'Place', 'type' => 'select', 'required' => true, 'options' => [$choice => $choice, 'other' => 'Other']]],
+    ]);
+
+    $submission = CreateSubmissionAction::run(form: $form, input: ['place' => $choice], meta: new SubmissionMetaData);
+
+    expect($submission->payload->values)->toBe(['place' => $choice]);
+})->with(['Reading, UK', 'The "old" hall']);
 
 it('does not validate or store fields hidden by conditional logic', function (): void {
     $form = Form::factory()->create([
@@ -447,4 +497,27 @@ it('removes an uploaded file again when the submission row fails to save', funct
     ))->toThrow(RuntimeException::class, 'Database unavailable');
 
     expect(Storage::disk(is_string($disk) ? $disk : 'local')->allFiles())->toBe([]);
+});
+
+it('says of an entry that looked like spam that its file was not kept', function (): void {
+    config()->set('capell-form-builder.spam_scoring.blocked_keywords', ['rank-fast']);
+    config()->set('capell-form-builder.spam_scoring.spam_threshold', 1);
+    Storage::fake('local');
+    $form = Form::factory()->create([
+        'schema' => [
+            ['key' => 'message', 'label' => 'Message', 'type' => 'textarea', 'required' => true],
+            ['key' => 'brief', 'label' => 'Brief', 'type' => 'file', 'required' => false],
+        ],
+        'settings' => ['store_submissions' => true],
+    ]);
+
+    $submission = CreateSubmissionAction::run(
+        form: $form,
+        input: ['message' => 'rank-fast', 'brief' => UploadedFile::fake()->create('brief.pdf', 12, 'application/pdf')],
+        meta: new SubmissionMetaData,
+    );
+
+    expect($submission->status)->toBe(SubmissionStatus::Spam)
+        ->and(BuildSubmissionPayloadEntriesAction::run($submission)->firstWhere('key', 'brief')['value'] ?? null)
+        ->toBe(__('capell-form-builder::table.file_not_kept', ['name' => 'brief.pdf']));
 });

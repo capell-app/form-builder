@@ -65,10 +65,18 @@ class CreateSubmissionAction
         throw_unless(is_int($submissionId), RuntimeException::class, 'Form submission must have an integer key.');
         $values = $submission->payload->values;
 
-        event(new FormSubmitted($form, $submission, metadata: $submission->meta, payload: $values));
-        DispatchCoreFormSubmissionEventAction::run($form, $values, $meta, $submission);
-        DeliverSubmissionMailAction::run($submission);
-        dispatch(new DispatchSubmissionWebhookJob($submissionId))->afterCommit();
+        // The enquiry is saved from here on. Whatever fails now is reported and not thrown: an error would make the
+        // visitor send it again. The form's own mail and webhook go first, so no other package can hold them up.
+        rescue(static fn (): bool => DeliverSubmissionMailAction::run($submission));
+        rescue(static function () use ($submissionId): void {
+            dispatch(new DispatchSubmissionWebhookJob($submissionId))->afterCommit();
+        });
+        rescue(static function () use ($form, $submission, $values): void {
+            event(new FormSubmitted($form, $submission, metadata: $submission->meta, payload: $values));
+        });
+        rescue(static function () use ($form, $submission, $meta, $values): void {
+            DispatchCoreFormSubmissionEventAction::run($form, $values, $meta, $submission);
+        });
 
         return $submission;
     }

@@ -42,7 +42,14 @@ it('denies direct creation, and gates deletion and export on permission and lega
         ->and($policy->deleteAny($actor))->toBeTrue()
         ->and($policy->export($actor))->toBeTrue()
         ->and($policy->delete($actor, new Submission(['site_id' => 1])))->toBeTrue()
-        ->and($policy->delete($actor, (new Submission(['site_id' => 1]))->forceFill(['legal_hold' => true])))->toBeFalse();
+        ->and($policy->delete($actor, new Submission(['site_id' => 1])->forceFill(['legal_hold' => true])))->toBeFalse();
+});
+
+it('names the inbox in the language of the admin', function (): void {
+    app()->setLocale('de');
+
+    expect(SubmissionResource::getPluralModelLabel())->toBe('Formularübermittlungen')
+        ->and(SubmissionResource::getModelLabel())->toBe('Formularübermittlung');
 });
 
 it('can reply to a submission from the Filament table', function (): void {
@@ -544,3 +551,27 @@ function formBuilderTestUser(mixed $user): User
 
     return $user;
 }
+
+it('lists the spam when somebody asks for it while spam is hidden', function (): void {
+    test()->actingAsAdmin();
+    $spam = Submission::factory()->create(['status' => SubmissionStatus::Spam]);
+    $other = Submission::factory()->create();
+
+    livewire(ListSubmissions::class)
+        ->assertCanNotSeeTableRecords([$spam])
+        ->filterTable('status', SubmissionStatus::Spam->value)
+        ->assertCanSeeTableRecords([$spam])
+        ->assertCanNotSeeTableRecords([$other]);
+});
+
+it('shows a choice as the visitor read it', function (): void {
+    $form = Form::factory()->create(['schema' => [
+        ['key' => 'room', 'label' => 'Room', 'type' => 'select', 'options' => ['opt_1' => 'Kitchen', 'opt_2' => 'Bathroom']],
+    ]]);
+    $submission = Submission::factory()->for($form)->create(['payload' => ['values' => ['room' => 'opt_1']]]);
+    $older = Submission::factory()->for($form)->create(['payload' => ['values' => ['room' => ['opt_2', 'opt_9']]]]);
+
+    expect(BuildSubmissionPayloadEntriesAction::run($submission)->value('value'))->toBe('Kitchen')
+        // A choice that the form no longer offers keeps what was stored.
+        ->and(BuildSubmissionPayloadEntriesAction::run($older)->value('value'))->toBe('Bathroom, opt_9');
+});

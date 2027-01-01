@@ -370,7 +370,7 @@
     },
     "marketplace": {
         "summary": "Forms with questions that change with earlier answers, steps, file uploads, auto-replies and an inbox that sorts spam.",
-        "description": "Make the contact, quote and application forms your business needs, and read every answer in an inbox in your admin. A form can email your team and thank the visitor automatically. Questions can appear after a certain answer, visitors can attach files, and a long form can run over several steps. Each enquiry gets a spam score, and the worst are moved to Spam, with a hidden trap field available for basic bots. Typed answers are stored encrypted and removed after a year unless held for legal reasons. Place a form with the Form element in the page editor, then reply from the inbox.",
+        "description": "Make the contact, quote and application forms your business needs, and read every answer in an inbox. A form can email your team and thank the visitor automatically. Questions can appear after a certain answer, visitors can attach files, and a long form can run over several steps. Each enquiry gets a spam score, and the worst are moved to Spam, with a hidden trap field available for basic bots. Typed answers are stored encrypted and removed after a year unless held for legal reasons. With Layout Builder you place a form yourself. You reply from the inbox.",
         "problem": "Enquiries go missing in someone's inbox, spam fills the form, and one-size forms ask the wrong questions.",
         "outcome": "Every enquiry lands in one inbox, spam is set aside, and you reply by email from the admin.",
         "faq": [
@@ -396,6 +396,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/form-builder-close-up.webp",
+                "alt": "Public form with a message filled in and the Submit button picked out.",
+                "caption": "Build a form in the admin and visitors fill it in on your page."
+            },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",
                 "alt": "Marketplace card titled Form Builder with a blank site page and an empty list of form mappings beside a three-step diagram",

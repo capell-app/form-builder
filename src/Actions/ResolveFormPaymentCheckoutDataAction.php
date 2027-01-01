@@ -58,7 +58,8 @@ final class ResolveFormPaymentCheckoutDataAction
             currency: $currency,
             successUrl: $successUrl ?? $this->defaultSuccessUrl($submission),
             cancelUrl: $cancelUrl ?? $this->defaultCancelUrl($submission),
-            customerEmail: $this->email($form, $submission),
+            // The address the form's owner chose as the visitor's, as for replies and the automatic answer.
+            customerEmail: ResolveSubmissionReplyAddressAction::run($submission),
         );
     }
 
@@ -98,23 +99,6 @@ final class ResolveFormPaymentCheckoutDataAction
         $currency = strtolower($field->paymentCurrency ?: (is_string($configuredCurrency) ? $configuredCurrency : 'gbp'));
 
         return preg_match('/^[a-z]{3}$/', $currency) === 1 ? $currency : 'gbp';
-    }
-
-    private function email(Form $form, Submission $submission): ?string
-    {
-        foreach ($form->schema ?? [] as $field) {
-            $field = $field instanceof FormFieldData ? $field : FormFieldData::from($field);
-
-            if ($field->type !== FormFieldType::Email) {
-                continue;
-            }
-
-            $value = $this->payloadValue($submission, $field->key);
-
-            return is_string($value) && $value !== '' ? $value : null;
-        }
-
-        return null;
     }
 
     private function payloadValue(Submission $submission, string $key): mixed

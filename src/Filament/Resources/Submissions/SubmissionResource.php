@@ -117,6 +117,18 @@ final class SubmissionResource extends Resource implements DeclaresListKit
     }
 
     #[Override]
+    public static function getModelLabel(): string
+    {
+        return (string) __('capell-form-builder::navigation.submission');
+    }
+
+    #[Override]
+    public static function getPluralModelLabel(): string
+    {
+        return (string) __('capell-form-builder::navigation.submissions');
+    }
+
+    #[Override]
     public static function getPages(): array
     {
         return [

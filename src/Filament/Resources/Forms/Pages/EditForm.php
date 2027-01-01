@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FormBuilder\Filament\Resources\Forms\Pages;
 
+use Capell\Admin\Filament\Concerns\KeepsTypedWork;
 use Capell\FormBuilder\Actions\DeleteFormSubmissionsAction;
 use Capell\FormBuilder\Actions\ValidateFormFieldKeysAction;
 use Capell\FormBuilder\Actions\ValidateFormSchemaAuthoringAction;
@@ -15,20 +16,12 @@ use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Override;
-use Throwable;
 
 final class EditForm extends EditRecord
 {
+    use KeepsTypedWork;
+
     protected static string $resource = FormResource::class;
-
-    protected function beforeValidate(): void
-    {
-        $schema = $this->data['schema'] ?? [];
-
-        /** @var array<array<string, mixed>> $schema */
-        ValidateFormFieldKeysAction::run($schema);
-        ValidateFormSchemaAuthoringAction::run($schema);
-    }
 
     #[Override]
     protected function getHeaderActions(): array
@@ -36,6 +29,8 @@ final class EditForm extends EditRecord
         return [
             PutFormOnPageAction::make(),
             DeleteAction::make()
+                // The files of an entry are gone with it and cannot come back, so each entry is deleted for good by itself.
+                ->databaseTransaction(false)
                 ->modalHeading(__('capell-form-builder::form.delete_modal.heading'))
                 ->modalDescription(__('capell-form-builder::form.delete_modal.description'))
                 ->using(static function (Form $record, DeleteAction $action): bool {
@@ -43,12 +38,10 @@ final class EditForm extends EditRecord
                         DeleteFormSubmissionsAction::run($record);
 
                         return (bool) $record->delete();
-                    } catch (Throwable $exception) {
-                        throw_unless($exception instanceof FormHasSubmissionsUnderLegalHoldException, $exception);
-
+                    } catch (FormHasSubmissionsUnderLegalHoldException $formHasSubmissionsUnderLegalHoldException) {
                         // Some submissions had to be kept, so the form was kept too: say how many and why.
                         Notification::make('form-builder-form-delete-blocked')
-                            ->title($exception->getMessage())
+                            ->title($formHasSubmissionsUnderLegalHoldException->getMessage())
                             ->danger()
                             ->persistent()
                             ->send();
@@ -58,5 +51,14 @@ final class EditForm extends EditRecord
                     }
                 }),
         ];
+    }
+
+    protected function beforeValidate(): void
+    {
+        $schema = $this->data['schema'] ?? [];
+
+        /** @var array<array<string, mixed>> $schema */
+        ValidateFormFieldKeysAction::run($schema);
+        ValidateFormSchemaAuthoringAction::run($schema);
     }
 }

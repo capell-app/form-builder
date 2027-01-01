@@ -92,6 +92,7 @@ final class FormBuilderServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_27_000001_restrict_form_deletion_while_submissions_remain',
                 '2026_11_27_000002_restrict_site_deletion_while_submissions_remain',
                 '2026_11_27_000003_mark_submissions_kept_by_earlier_erasures',
+                '2026_12_30_000010_index_the_columns_form_builder_looks_up',
             ]);
     }
 
@@ -267,10 +268,6 @@ final class FormBuilderServiceProvider extends AbstractPackageServiceProvider
     private function registerResources(): self
     {
         foreach (ResourceEnum::cases() as $resource) {
-            if (! class_exists($resource->value)) {
-                continue;
-            }
-
             CapellAdmin::contributeToAdminSurface(AdminSurfaceContributionData::resource(
                 class: $resource->value,
                 group: $resource->name,

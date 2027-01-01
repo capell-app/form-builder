@@ -121,7 +121,7 @@ final class PutFormOnPageAction extends Action
         $address = VisitorAccess::canOpen($page, $page->pageUrl) ? PageUrlPresenter::fullUrl($page->pageUrl) : null;
 
         Notification::make('form-builder-form-placed')
-            ->title(__('capell-form-builder::placement.placed', ['form' => $form->name, 'page' => $page->name]))
+            ->title(__('capell-form-builder::placement.placed', ['form' => e($form->name), 'page' => e($page->name)]))
             ->body($address === null ? __('capell-form-builder::placement.placed_hidden') : __('capell-form-builder::placement.placed_live'))
             ->success()
             ->persistent()

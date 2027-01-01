@@ -45,7 +45,9 @@ final class FormBuilderFormWidgetConfigurator extends DefaultWidgetConfigurator
                     ->helperText(__('capell-form-builder::widget.form_help'))
                     ->options(static fn (): array => self::formOptions())
                     ->searchable()
-                    ->required(),
+                    ->required()
+                    // Stands beside the page in the visual editor: without a form the widget shows nothing.
+                    ->meta('widget-main-choice', true),
             ]);
     }
 }

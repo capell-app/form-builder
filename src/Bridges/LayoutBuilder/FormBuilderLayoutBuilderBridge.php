@@ -40,7 +40,11 @@ final class FormBuilderLayoutBuilderBridge
             ['FormBuilderForm' => LivewireComponentEnum::LayoutWidget->value],
         );
 
-        $describe = static fn (WidgetPickerCopyRegistry $registry): null => $registry->registerLines(LivewireComponentEnum::LayoutWidget->value, static fn (string $field): mixed => trans('capell-form-builder::widget_picker.form.' . $field), 'heroicon-o-clipboard-document-list');
+        $describe = static function (WidgetPickerCopyRegistry $registry): void {
+            $registry->registerLines(LivewireComponentEnum::LayoutWidget->value, static fn (string $field): mixed => trans('capell-form-builder::widget_picker.form.' . $field), 'heroicon-o-clipboard-document-list', null, 'chosen');
+            // A form brings its own words and button.
+            $registry->registerDrawn(LivewireComponentEnum::LayoutWidget->value);
+        };
         $app->afterResolving(WidgetPickerCopyRegistry::class, $describe);
 
         if ($app->resolved(WidgetPickerCopyRegistry::class)) {

@@ -85,6 +85,20 @@ it('marks a submission without a Turnstile token as spam', function (): void {
     expect(Submission::query()->firstOrFail()->status)->toBe(SubmissionStatus::Spam);
 });
 
+it('keeps an enquiry in spam when Turnstile cannot be reached', function (): void {
+    enableFormBuilderTurnstile();
+    Http::fake(['challenges.cloudflare.com/*' => Http::failedConnection()]);
+    turnstileForm();
+
+    livewire(FormComponent::class, ['handle' => 'turnstile-form'])
+        ->set('data.email', 'ben@example.com')
+        ->set('data.cf-turnstile-response', 'good-token')
+        ->call('submit')
+        ->assertSet('submitted', true);
+
+    expect(Submission::query()->sole()->status)->toBe(SubmissionStatus::Spam);
+});
+
 it('still marks a token-less submission as spam when heuristic scoring is disabled', function (): void {
     config()->set('capell-form-builder.spam_scoring.enabled', false);
     enableFormBuilderTurnstile();

@@ -14,7 +14,7 @@
     @endif
 
     @if ($formReference !== '')
-        @livewire('public-form-fields', ['formReference' => $formReference, 'instanceId' => $instanceId], key('public-form-' . $instanceId))
+        @livewire('public-form-fields', ['formReference' => $formReference, 'instanceId' => $instanceId, 'withoutName' => $withoutName, 'withoutDescription' => $withoutDescription], key('public-form-' . $instanceId))
     @elseif (! $hideWhenUnavailable)
         {{-- Until the form was asked for, nobody knows that it is missing: do not say so. The link stays. --}}
         <div

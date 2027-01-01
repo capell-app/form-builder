@@ -83,6 +83,26 @@ it('leaves the mails of a form on the default site as they were', function (): v
         ->and((string) $sent[0]?->getHtmlBody())->toContain('Tidewater Hall')->toContain('We will be in touch.');
 });
 
+it('writes the notice to the team in the language of the site', function (): void {
+    config(['app.locale' => 'en', 'mail.default' => 'array', 'mail.from' => ['address' => 'post@tidewater.test', 'name' => 'Tidewater Hall']]);
+    app()->setLocale('en');
+    $this->actingAsAdmin();
+    $submission = Submission::factory()->createOne();
+    Site::query()->whereKey($submission->site_id)->sole()
+        ->forceFill(['language_id' => Language::factory()->german()->createOne()->getKey()])->save();
+    /** @var ArrayObject<int, Email> $sent */
+    $sent = new ArrayObject;
+    Event::listen(MessageSent::class, static function (MessageSent $event) use ($sent): void {
+        $sent->append($event->message);
+    });
+    $submission->unsetRelation('site');
+
+    Mail::to('team@example.test')->send(new FormSubmissionNotificationMail($submission));
+
+    expect((string) $sent[0]?->getHtmlBody())->toContain(__('capell-form-builder::message.notification_open', locale: 'de'))
+        ->not->toContain(__('capell-form-builder::message.notification_open', locale: 'en'));
+});
+
 it('sends an automatic answer that was queued before mails knew their site', function (): void {
     config(['app.name' => 'Tidewater Hall', 'mail.markdown.logo' => null]);
     $waiting = new FormSubmissionAutoresponderMail('Thanks', 'We will be in touch.', Site::factory()->createOne())->__serialize();
@@ -93,6 +113,12 @@ it('sends an automatic answer that was queued before mails knew their site', fun
     $queued->__unserialize($waiting);
 
     expect($queued->render())->toContain('Tidewater Hall')->toContain('We will be in touch.');
+});
+
+it('keeps the lines of a reply as they were typed', function (): void {
+    $reply = new SubmissionReplyMail(Submission::factory()->createOne(), 'Your question', "Kind regards,\nAnna <Tidewater>\n01234 567890");
+
+    expect(preg_match('#Kind regards,\s*<br ?/?>\s*Anna &lt;Tidewater&gt;\s*<br ?/?>\s*01234 567890#', $reply->render()))->toBe(1);
 });
 
 it('leaves the name of the installation in place for the next mail when a mail cannot be written', function (): void {

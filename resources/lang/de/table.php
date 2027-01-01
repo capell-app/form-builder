@@ -27,6 +27,7 @@ return [
     'hide_spam' => 'Spam ausblenden',
     'spam_hidden' => 'Spam ist ausgeblendet. Schalten Sie in den Filtern „Spam ausblenden“ aus, um ihn zu sehen.',
     'file_reference' => ':name (:size)',
+    'file_not_kept' => ':name (Datei nicht behalten, weil die Nachricht nach Spam aussah)',
     'form' => 'Formular',
     'mark_read' => 'Als gelesen markieren',
     'mark_spam' => 'Als Spam markieren',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\FormBuilder\Support\Mail;
 
 use Capell\Core\Contracts\Media\MediaContract;
+use Capell\Core\Models\Language;
 use Capell\Core\Models\Media;
 use Capell\Core\Models\Site;
 use Illuminate\Mail\Mailables\Address;
@@ -22,6 +23,18 @@ final class SiteMail
         $address = config('mail.from.address');
 
         return $site instanceof Site && ! $site->default && is_string($address) && $address !== '' ? new Address($address, $site->name) : null;
+    }
+
+    /** The language of the site, or null for the installation's own. A queue worker knows no other. */
+    public static function locale(?Site $site): ?string
+    {
+        $language = $site?->language;
+
+        if (! $language instanceof Language) {
+            return null;
+        }
+
+        return filled($language->locale) ? (string) $language->locale : (string) $language->code;
     }
 
     /** @return array{siteName: string|null, siteUrl: mixed, siteLogo: string|null} for the view `mail.site-layout` */

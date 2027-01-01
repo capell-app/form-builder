@@ -152,6 +152,34 @@ it('updates the same form when a changed spec is applied again, instead of addin
         ->and(Form::query()->whereBelongsTo($site)->firstOrFail()->settings?->notificationEmail)->toBe('owner@hartley.test');
 });
 
+it('keeps what somebody changed on a form, and writes the rest of a changed spec', function (): void {
+    $site = Site::factory()->withTranslations()->create();
+    $applier = resolve(ApplyFormSiteSpecAction::class);
+    $applier->apply(siteSpecWithForms([siteSpecContactForm()]), $site, []);
+
+    $form = Form::query()->whereBelongsTo($site)->firstOrFail();
+    $fields = [...array_map(static fn (FormFieldData $field): array => $field->toArray(), siteSpecFormFields($form)), new FormFieldData(key: 'company', label: 'Company', type: FormFieldType::Text)->toArray()];
+    $form->update(['schema' => $fields, 'is_active' => false]);
+
+    $applier->apply(siteSpecWithForms([siteSpecContactForm(['name' => 'Write to us', 'notify' => 'owner@hartley.test'])]), $site, []);
+
+    expect(array_map(static fn (FormFieldData $field): string => $field->key, siteSpecFormFields($form->refresh())))->toContain('company')
+        ->and($form->is_active)->toBeFalse()
+        ->and($form->name)->toBe('Write to us')
+        ->and($form->settings?->notificationEmail)->toBe('owner@hartley.test');
+});
+
+it('does not bring back a form somebody deleted', function (): void {
+    $site = Site::factory()->withTranslations()->create();
+    $applier = resolve(ApplyFormSiteSpecAction::class);
+    $applier->apply(siteSpecWithForms([siteSpecContactForm()]), $site, []);
+    Form::query()->whereBelongsTo($site)->firstOrFail()->delete();
+
+    $applier->apply(siteSpecWithForms([siteSpecContactForm(['name' => 'Write to us'])]), $site, []);
+
+    expect(Form::query()->whereBelongsTo($site)->exists())->toBeFalse();
+});
+
 it('keeps settings the spec does not mention when it is applied again', function (): void {
     $site = Site::factory()->withTranslations()->create();
     $applier = resolve(ApplyFormSiteSpecAction::class);

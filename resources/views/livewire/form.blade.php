@@ -29,13 +29,15 @@
                 wire:target="submit"
                 class="capell-form__form space-y-5"
             >
-                <h2
-                    class="capell-form__title text-xl font-semibold text-gray-950 dark:text-gray-50"
-                >
-                    {{ $form->name }}
-                </h2>
+                @if (! $withoutName)
+                    <h2
+                        class="capell-form__title text-xl font-semibold text-gray-950 dark:text-gray-50"
+                    >
+                        {{ $form->name }}
+                    </h2>
+                @endif
 
-                @if ($form->description)
+                @if ($form->description && ! $withoutDescription)
                     <p class="capell-form__description text-sm leading-6 text-gray-600 dark:text-gray-300">{{ $form->description }}</p>
                 @endif
 
@@ -125,6 +127,12 @@
                             $field->type === FormFieldType::Payment ? $fieldId . '-unit' : null,
                             $errors->has($errorKey) ? $errorId : null,
                         ])->filter()->implode(' ');
+                        // Another field waits for this answer, so it goes to the server at once and not only with the form.
+                        $live = match (true) {
+                            ! in_array($field->key, $liveFieldKeys, true) => '',
+                            in_array($field->type, [FormFieldType::Select, FormFieldType::Checkbox], true) => '.live',
+                            default => '.live.blur',
+                        };
                     @endphp
 
                     @if ($field->type === FormFieldType::Hidden)
@@ -155,7 +163,7 @@
 
                             @if ($field->type === FormFieldType::Textarea)
                                 <textarea
-                                    wire:model="data.{{ $field->key }}"
+                                    wire:model{{ $live }}="data.{{ $field->key }}"
                                     name="{{ $field->key }}"
                                     id="{{ $fieldId }}"
                                     class="capell-form__control block min-h-28 w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
@@ -166,7 +174,7 @@
                                 ></textarea>
                             @elseif ($field->type === FormFieldType::Select)
                                 <select
-                                    wire:model="data.{{ $field->key }}"
+                                    wire:model{{ $live }}="data.{{ $field->key }}"
                                     name="{{ $field->key }}"
                                     id="{{ $fieldId }}"
                                     class="capell-form__control block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
@@ -187,7 +195,7 @@
                             @elseif ($field->type === FormFieldType::Checkbox)
                                 <input
                                     type="checkbox"
-                                    wire:model="data.{{ $field->key }}"
+                                    wire:model{{ $live }}="data.{{ $field->key }}"
                                     name="{{ $field->key }}"
                                     id="{{ $fieldId }}"
                                     class="capell-form__checkbox h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
@@ -237,7 +245,7 @@
                             @else
                                 <input
                                     type="{{ in_array($field->type, [FormFieldType::Number, FormFieldType::Payment], true) ? 'number' : $field->type->value }}"
-                                    wire:model="data.{{ $field->key }}"
+                                    wire:model{{ $live }}="data.{{ $field->key }}"
                                     name="{{ $field->key }}"
                                     id="{{ $fieldId }}"
                                     class="capell-form__control block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/10 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"

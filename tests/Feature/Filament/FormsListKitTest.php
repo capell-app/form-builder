@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Capell\Admin\Facades\CapellAdmin;
 use Capell\Admin\Filament\ListKit\Widgets\ListKitChartWidget;
 use Capell\Admin\Filament\ListKit\Widgets\ListKitStatsWidget;
+use Capell\Admin\Settings\AdminSettings;
 use Capell\FormBuilder\Enums\SubmissionStatus;
 use Capell\FormBuilder\Filament\Resources\Forms\FormResource;
 use Capell\FormBuilder\Filament\Resources\Forms\Pages\ListForms;
@@ -14,6 +15,7 @@ use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 
 uses(CreatesAdminUser::class);
@@ -58,10 +60,14 @@ beforeEach(function (): void {
     Livewire::withoutLazyLoading();
     test()->actingAsAdmin();
     // A Wednesday, so "this week" started on Monday the 7th.
-    $this->travelTo(Carbon::parse('2026-12-09 12:00:00'));
+    $this->travelTo(Date::parse('2026-12-09 12:00:00'));
 });
 
 it('shows the submission tiles, the chart and collapsed filters above the forms list', function (): void {
+    $settings = resolve(AdminSettings::class);
+    $settings->show_list_charts = true;
+    $settings->save();
+
     Livewire::test(ListForms::class)
         ->assertSuccessful()
         ->assertSeeLivewire(ListKitStatsWidget::class) // @phpstan-ignore method.notFound
@@ -101,6 +107,10 @@ it('opens the forms list showing only the forms a tile counted when its link is 
 })->with(['this_week', 'unread', 'spam']);
 
 it('charts daily submissions to the listed forms over the last 30 days, leaving out spam and older days', function (): void {
+    $settings = resolve(AdminSettings::class);
+    $settings->show_list_charts = true;
+    $settings->save();
+
     $form = Form::factory()->create();
     Submission::factory()->for($form)->count(2)->create(['submitted_at' => now()]);
     Submission::factory()->for($form)->create(['submitted_at' => now()->subDays(3)]);

@@ -34,6 +34,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Spatie\LaravelData\DataCollection;
@@ -48,9 +49,18 @@ final class FormComponent extends Component
     /** @var array<string, mixed> */
     public array $data = [];
 
+    /** Set by the server only: the form on the page is the form that is sent. */
+    #[Locked]
     public string $formReference = '';
 
+    #[Locked]
     public string $instanceId = '';
+
+    #[Locked]
+    public bool $withoutName = false;
+
+    #[Locked]
+    public bool $withoutDescription = false;
 
     public bool $submitted = false;
 
@@ -68,7 +78,11 @@ final class FormComponent extends Component
         ?string $instanceId = null,
         ?string $formReference = null,
         array $initialValues = [],
+        bool $withoutName = false,
+        bool $withoutDescription = false,
     ): void {
+        $this->withoutName = $withoutName;
+        $this->withoutDescription = $withoutDescription;
         $this->instanceId = $this->resolveInstanceId($instanceId);
         $this->formReference = is_string($formReference) ? $formReference : '';
         $this->resolvedForm = ResolveFormComponentFormAction::run($handle, $this->formReference, $this->currentSite());
@@ -90,6 +104,22 @@ final class FormComponent extends Component
         }
 
         $this->currentStepKey = $this->stepState()->currentStepKey;
+    }
+
+    /** Shows a worked-out total as soon as the answers it needs are there, and not only after sending. */
+    public function updatedData(): void
+    {
+        $form = $this->form();
+
+        if (! $form instanceof Form) {
+            return;
+        }
+
+        try {
+            $this->data = CalculateFormFieldValuesAction::run($form, $this->data);
+        } catch (ValidationException) {
+            // Sending the form reports a value that cannot be worked out, at its field.
+        }
     }
 
     public function nextStep(): void
@@ -245,6 +275,7 @@ final class FormComponent extends Component
             'currentStep' => $this->stepState()->currentStep,
             'currentStepIndex' => $this->stepState()->currentStepIndex,
             'hasPaymentField' => $this->hasPaymentField(),
+            'liveFieldKeys' => $this->liveFieldKeys(),
             'settings' => $this->settings(),
             'steps' => $this->stepState()->steps,
             'turnstile' => $this->turnstileWidget(),
@@ -344,6 +375,29 @@ final class FormComponent extends Component
         return $form instanceof Form
             ? ResolveVisibleFormFieldsAction::run($form, $this->data)
             : collect();
+    }
+
+    /**
+     * The fields whose answer decides whether another field shows, or what a worked-out field says.
+     *
+     * @return list<string>
+     */
+    private function liveFieldKeys(): array
+    {
+        $keys = [];
+
+        foreach ($this->allFields() as $field) {
+            foreach ($field->visibilityConditions() as $condition) {
+                $keys[] = $condition->fieldKey;
+            }
+
+            if ($field->type === FormFieldType::Calculation) {
+                preg_match_all('/[a-zA-Z_][a-zA-Z0-9_]*/', $field->calculationExpression ?? '', $matches);
+                $keys = [...$keys, ...$matches[0]];
+            }
+        }
+
+        return array_values(array_unique($keys));
     }
 
     private function isFinalStep(): bool

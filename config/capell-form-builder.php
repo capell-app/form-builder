@@ -4,13 +4,10 @@ declare(strict_types=1);
 use Capell\FormBuilder\Support\SpamProtection\NullSpamProtectionProvider;
 
 return [
-    'store_submissions' => true,
     'retention' => [
         'days' => 365,
         'schedule_enabled' => true,
     ],
-    'collect_ip_address' => true,
-    'collect_user_agent' => true,
     'throttle' => [
         'max_attempts' => 12,
         'decay_seconds' => 60,

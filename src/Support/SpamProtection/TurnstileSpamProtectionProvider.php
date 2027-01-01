@@ -7,6 +7,7 @@ namespace Capell\FormBuilder\Support\SpamProtection;
 use Capell\FormBuilder\Contracts\SpamProtectionProvider;
 use Capell\FormBuilder\Data\SubmissionMetaData;
 use Capell\FormBuilder\Models\Form;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 final class TurnstileSpamProtectionProvider implements SpamProtectionProvider
@@ -28,13 +29,20 @@ final class TurnstileSpamProtectionProvider implements SpamProtectionProvider
             return false;
         }
 
-        $response = Http::asForm()
-            ->timeout($this->timeoutSeconds())
-            ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                'secret' => $secret,
-                'response' => $token,
-                'remoteip' => $meta->ipAddress,
-            ]);
+        try {
+            $response = Http::asForm()
+                ->timeout($this->timeoutSeconds())
+                ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                    'secret' => $secret,
+                    'response' => $token,
+                    'remoteip' => $meta->ipAddress,
+                ]);
+        } catch (ConnectionException $exception) {
+            // The check failed, so the enquiry waits in Spam. Throwing here would lose it.
+            report($exception);
+
+            return false;
+        }
 
         if (! $response->ok()) {
             return false;

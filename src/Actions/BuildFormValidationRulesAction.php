@@ -8,6 +8,8 @@ use Capell\FormBuilder\Data\FormFieldData;
 use Capell\FormBuilder\Enums\FormFieldType;
 use Capell\FormBuilder\Models\Form;
 use Capell\FormBuilder\Support\EditorValidationRuleGrammar;
+use Capell\FormBuilder\Support\UploadSizeLimit;
+use Illuminate\Validation\Rule;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -23,8 +25,6 @@ class BuildFormValidationRulesAction
     private const array DEFAULT_FILE_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx'];
 
     private const int DEFAULT_FILE_MAX_KILOBYTES = 10240;
-
-    private const int MAX_FILE_MAX_KILOBYTES = 51200;
 
     /**
      * @param  array<string, mixed>  $input
@@ -62,7 +62,8 @@ class BuildFormValidationRulesAction
 
         if ($field->type === FormFieldType::Select) {
             $rules[] = 'string';
-            $rules[] = 'in:' . implode(',', array_keys($field->options));
+            // Quoted by the framework, so a choice such as "Reading, UK" stays one choice.
+            $rules[] = (string) Rule::in(array_keys($field->options));
         }
 
         if (in_array($field->type, [FormFieldType::Number, FormFieldType::Calculation], true)) {
@@ -132,10 +133,10 @@ class BuildFormValidationRulesAction
     private function fileMaxKilobytes(FormFieldData $field): int
     {
         if ($field->maxFileSizeKilobytes === null) {
-            return self::DEFAULT_FILE_MAX_KILOBYTES;
+            return min(self::DEFAULT_FILE_MAX_KILOBYTES, UploadSizeLimit::kilobytes());
         }
 
-        return max(1, min($field->maxFileSizeKilobytes, self::MAX_FILE_MAX_KILOBYTES));
+        return max(1, min($field->maxFileSizeKilobytes, UploadSizeLimit::kilobytes()));
     }
 
     /**

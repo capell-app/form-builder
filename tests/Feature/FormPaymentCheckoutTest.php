@@ -110,6 +110,20 @@ it('uses configured payment field amount before submitted amount', function (): 
         ->and($paymentData->cancelUrl)->toContain('/payments/form/cancel?submission=' . formPaymentCheckoutTestKey($submission->getKey()));
 });
 
+it('asks the visitor and not somebody they named to pay', function (): void {
+    $form = paymentsFormBuilderForm([
+        ['key' => 'colleague', 'label' => 'Colleague', 'type' => 'email'],
+        ['key' => 'visitor', 'label' => 'Your email', 'type' => 'email'],
+        ['key' => 'fee', 'label' => 'Fee', 'type' => 'payment', 'required' => true, 'payment_amount_cents' => 1200],
+    ]);
+    $form->update(['settings' => ['visitor_email_field_key' => 'visitor']]);
+    $submission = paymentsFormBuilderSubmission($form, [
+        'colleague' => 'colleague@example.test', 'visitor' => 'visitor@example.test', 'fee' => 1200,
+    ]);
+
+    expect(ResolveFormPaymentCheckoutDataAction::run($submission)->customerEmail)->toBe('visitor@example.test');
+});
+
 it('rejects form payment checkout creation when the payment amount is invalid', function (): void {
     $submission = paymentsFormBuilderSubmission(paymentsFormBuilderForm(), [
         'email' => 'buyer@example.test',

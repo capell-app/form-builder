@@ -24,55 +24,68 @@ final class BuildSubmissionPayloadEntriesAction
     public function handle(Submission $submission): Collection
     {
         $values = $submission->payload->values ?? [];
-        $labels = $this->fieldLabels($submission);
+        ['labels' => $labels, 'choices' => $choices] = $this->fieldWords($submission);
 
         return collect($values)
             ->map(fn (mixed $value, string $key): array => [
                 'key' => $key,
                 'label' => $labels[$key] ?? str($key)->headline()->value(),
-                'value' => $this->formatValue($value),
+                'value' => $this->formatValue($value, $choices[$key] ?? []),
             ])
             ->values();
     }
 
     /**
-     * @return array<string, string>
+     * What the form calls its questions, and the choices it offers for each.
+     *
+     * @return array{labels: array<string, string>, choices: array<string, array<array-key, mixed>>}
      */
-    private function fieldLabels(Submission $submission): array
+    private function fieldWords(Submission $submission): array
     {
         $form = $submission->getRelationValue('form');
 
         if (! $form instanceof Form) {
-            return [];
+            return ['labels' => [], 'choices' => []];
         }
 
         $schema = $form->schema;
 
         if ($schema === null) {
-            return [];
+            return ['labels' => [], 'choices' => []];
         }
 
         $fields = $schema instanceof DataCollection ? $schema->items() : $schema;
 
         $labels = [];
+        $choices = [];
 
         foreach ($fields as $field) {
             if ($field instanceof FormFieldData) {
                 $labels[$field->key] = $field->displayLabel();
+                $choices[$field->key] = $field->options;
 
                 continue;
             }
 
             if (is_array($field) && is_string($field['key'] ?? null) && is_string($field['label'] ?? null)) {
                 $labels[$field['key']] = $field['label'];
+                $choices[$field['key']] = is_array($field['options'] ?? null) ? $field['options'] : [];
             }
         }
 
-        return $labels;
+        return ['labels' => $labels, 'choices' => $choices];
     }
 
-    private function formatValue(mixed $value): string
+    /**
+     * @param  array<array-key, mixed>  $choices
+     */
+    private function formatValue(mixed $value, array $choices = []): string
     {
+        // A choice reads as the visitor saw it. One that the form no longer offers keeps what was stored.
+        if ((is_string($value) || is_int($value)) && is_string($choices[$value] ?? null) && $choices[$value] !== '') {
+            return $choices[$value];
+        }
+
         if (is_bool($value)) {
             return $value ? __('capell-form-builder::generic.boolean.yes') : __('capell-form-builder::generic.boolean.no');
         }
@@ -86,9 +99,14 @@ final class BuildSubmissionPayloadEntriesAction
             ]);
         }
 
+        // A message that looked like spam keeps the name of its file, not the file.
+        if (is_array($value) && is_string($value['original_name'] ?? null) && array_key_exists('mime_type', $value)) {
+            return (string) __('capell-form-builder::table.file_not_kept', ['name' => $value['original_name']]);
+        }
+
         if (is_array($value)) {
             return collect($value)
-                ->map(fn (mixed $item): string => $this->formatValue($item))
+                ->map(fn (mixed $item): string => $this->formatValue($item, $choices))
                 ->implode(', ');
         }
 
